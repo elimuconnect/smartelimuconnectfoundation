@@ -3,1239 +3,648 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Elimu Foundation Admin</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Elimu Foundation - Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-
-body{
- font-family:Arial,sans-serif;
- background:#f2f6fb;
- color:#18324b;
- margin:0;
- padding:15px;
-}
-
-main{
- max-width:1150px;
- margin:auto;
-}
-
-header{
- background:linear-gradient(120deg,#102a43,#1464c5);
- color:white;
- padding:24px;
- border-radius:13px;
- margin-bottom:20px;
-}
-
-header h1{margin:0 0 8px}
-
-.card{
- background:white;
- padding:20px;
- border-radius:13px;
- margin:15px 0;
- box-shadow:0 5px 20px #1231;
-}
-
-input,select,textarea{
- width:100%;
- padding:12px;
- border:1px solid #ccd6e0;
- border-radius:8px;
- margin:7px 0 12px;
- font-size:15px;
-}
-
-button{
- padding:11px 15px;
- background:#1464c5;
- color:white;
- border:0;
- border-radius:8px;
- cursor:pointer;
- margin:4px;
- font-weight:bold;
-}
-
-button:disabled{
- opacity:.5;
- cursor:not-allowed;
-}
-
-.danger{background:#b42318}
-.success{background:#07805e}
-.warning{background:#a45b00}
-.secondary{background:#65758b}
-
-.hidden{display:none}
-
-.message{
- padding:12px;
- margin:12px 0;
- border-radius:8px;
- background:#edf5fb;
- overflow-wrap:anywhere;
-}
-
-.error{background:#fff0f0;color:#a32222}
-.ok{background:#e5f7ed;color:#17663c}
-
-.tabs{
- display:flex;
- flex-wrap:wrap;
- gap:7px;
- margin:15px 0;
-}
-
-.tabs button{flex:1;min-width:120px}
-
-.tab{display:none}
-.tab.active{display:block}
-
+body{margin:0;font-family:Arial,sans-serif;background:#f2f6fb;color:#18324b}
+header{background:#102a43;color:white;padding:22px;text-align:center}
+main{max-width:1150px;margin:25px auto;padding:0 14px}
+.card{background:white;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 4px 16px #1231}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd6e0;border-radius:7px;font-size:14px;margin:5px 0 12px}
+textarea{min-height:70px}
+label{font-weight:bold}
+button{border:0;border-radius:7px;padding:10px 13px;background:#1464c5;color:white;font-weight:bold;cursor:pointer;margin:3px}
+button:disabled{opacity:.5}
+.secondary{background:#65758b}.danger{background:#b83232}.green{background:#07805e}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:#e5edf7;color:#102a43}
+.tabs button.active{background:#1464c5;color:white}
+.panel{display:none}.panel.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#edf5ff;padding:15px;border-radius:9px}
+.stat strong{display:block;font-size:25px;color:#1464c5}
 .table-wrap{overflow-x:auto}
-
-table{
- width:100%;
- border-collapse:collapse;
- min-width:650px;
-}
-
-td,th{
- padding:11px;
- border-bottom:1px solid #ddd;
- text-align:left;
- font-size:13px;
- vertical-align:top;
-}
-
-th{background:#edf3f9}
-
-.small{
- font-size:12px;
- color:#718096;
-}
-
-.badge{
- display:inline-block;
- padding:5px 8px;
- border-radius:6px;
- background:#edf5fb;
- font-size:12px;
-}
-
-.stats{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
- gap:12px;
-}
-
-.stat{
- background:#edf5fb;
- padding:16px;
- border-radius:10px;
-}
-
-.stat strong{
- display:block;
- font-size:24px;
- margin-top:8px;
-}
-
-.actions{
- display:flex;
- flex-wrap:wrap;
- gap:5px;
-}
-
-@media(max-width:600px){
- body{padding:8px}
- .card{padding:14px}
-}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e3eaf1;vertical-align:top}
+th{background:#f5f8fc}
+.small{font-size:12px;color:#718096}
+.message{padding:12px;background:#edf5fb;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
+.error{background:#fff0f0;color:#a32222}
+.success{background:#e5f7ed;color:#17663c}
+.actions{min-width:190px}
+.hidden{display:none}
+h2{margin-top:0}
 </style>
 </head>
-
 <body>
-
-<main>
 
 <header>
 <h1>Smart Elimu Foundation</h1>
-<p>Administrator Management Dashboard</p>
-<p class="small" style="color:#dce9f7">
-An initiative of Smart Elimu Connect
-</p>
+<p>Administrator Dashboard</p>
 </header>
 
-
-<!-- ADMIN LOGIN -->
-
-<div class="card" id="login">
-
+<main>
+<section id="loginCard" class="card">
 <h2>Administrator Login</h2>
-
-<label>Email address</label>
-<input id="email" type="email" placeholder="Admin email">
-
+<label>Email</label>
+<input id="adminEmail" type="email" placeholder="Administrator email">
 <label>Password</label>
-<input id="password" type="password" placeholder="Password">
-
-<button onclick="login()" id="loginButton">
-Sign In
-</button>
-
+<input id="adminPassword" type="password" placeholder="Password">
+<button id="loginButton" onclick="adminLogin()">Login</button>
 <div id="loginMessage"></div>
+</section>
 
-</div>
-
-
-<!-- DASHBOARD -->
-
-<div id="dashboard" class="hidden">
-
+<section id="dashboard" class="hidden">
 <div class="card">
-
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
-<div>
-<h2>Administration</h2>
-<p id="adminEmail" class="small"></p>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h2>Foundation Overview</h2>
+<button class="secondary" onclick="adminLogout()">Logout</button>
 </div>
-
-<button class="danger" onclick="logout()">Sign Out</button>
-</div>
-
 <div class="stats">
-
-<div class="stat">
-Students
-<strong id="totalStudents">0</strong>
+<div class="stat">Registered students<strong id="statStudents">0</strong></div>
+<div class="stat">Active accounts<strong id="statActive">0</strong></div>
+<div class="stat">Premium access<strong id="statPremium">0</strong></div>
+<div class="stat">Total pledges<strong id="statPledges">0</strong></div>
 </div>
-
-<div class="stat">
-Active accounts
-<strong id="activeStudents">0</strong>
+<div id="adminMessage"></div>
 </div>
-
-<div class="stat">
-Premium enabled
-<strong id="premiumStudents">0</strong>
-</div>
-
-<div class="stat">
-Total pledges
-<strong id="totalPledges">0</strong>
-</div>
-
-</div>
-
-</div>
-
-
-<!-- NAVIGATION -->
 
 <div class="tabs">
-<button onclick="showTab('studentsTab')">Students</button>
-<button onclick="showTab('needsTab')">Support Items</button>
-<button onclick="showTab('pledgesTab')">Donor Pledges</button>
+<button class="active" onclick="showTab('studentsTab',this)">Students</button>
+<button onclick="showTab('needsTab',this)">Support Needs</button>
+<button onclick="showTab('pledgesTab',this)">Donor Pledges</button>
 </div>
 
-
-<!-- STUDENTS -->
-
-<section id="studentsTab" class="tab active">
-
+<section id="studentsTab" class="panel active">
 <div class="card">
-
 <h2>Registered Students</h2>
-
-<p>
-Students register themselves. Manage their accounts and sponsored access here.
-</p>
-
-<input id="studentSearch"
-placeholder="Search by student name, email or code"
-oninput="renderStudents()">
-
+<input id="studentSearch" placeholder="Search name, email or student code" oninput="renderStudents()">
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>Student</th>
-<th>Email</th>
-<th>Student Code</th>
-<th>Account</th>
-<th>Premium</th>
-<th>Confirmation</th>
-<th>Actions</th>
-</tr>
-</thead>
-
-<tbody id="studentsTable"></tbody>
+<thead><tr>
+<th>Student</th><th>Student code</th><th>Account</th><th>Premium</th><th>Confirmation</th><th>Actions</th>
+</tr></thead>
+<tbody id="studentsBody"></tbody>
 </table>
 </div>
-
-<div id="studentsMessage"></div>
-
 </div>
-
 </section>
 
-
-<!-- SUPPORT ITEMS -->
-
-<section id="needsTab" class="tab">
-
+<section id="needsTab" class="panel">
 <div class="card">
-
-<h2>Add Educational Support Item</h2>
-
+<h2>Add Support Need</h2>
 <label>Student</label>
-<select id="studentSelect">
-<option value="">Select student</option>
-</select>
+<select id="needStudent"></select>
 
-<label>Support category</label>
-
-<select id="itemName">
-<option>Elimu Connect annual premium</option>
-<option>Elimu Connect monthly premium</option>
-<option>Elimu Connect weekly premium</option>
-<option>One-to-one tutoring</option>
-<option>Internet bundles</option>
-<option>Smartphone or tablet</option>
-<option>School fees</option>
-<option>Books and stationery</option>
-<option>Other educational support</option>
-</select>
-
-<label>Expected amount (KSh)</label>
-<input id="amount" type="number" min="1" step="1">
+<label>Item name</label>
+<input id="needName" maxlength="150" placeholder="e.g. School fees, textbooks, uniform">
 
 <label>Description</label>
-<textarea id="description" rows="3"
-placeholder="Explain what the support covers"></textarea>
+<textarea id="needDescription" placeholder="Explain what the student needs"></textarea>
 
-<button onclick="addNeed()">Add Support Item</button>
+<label>Expected amount (KSh)</label>
+<input id="needAmount" type="number" min="1" step="0.01" placeholder="Expected amount">
 
+<button class="green" onclick="addNeed()">Add Support Item</button>
 <div id="needMessage"></div>
-
 </div>
 
-
 <div class="card">
-
-<h2>Existing Support Items</h2>
-
+<h2>Existing Support Needs</h2>
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>Student</th>
-<th>Item</th>
-<th>Expected amount</th>
-<th>Availability</th>
-<th>Actions</th>
-</tr>
-</thead>
-
-<tbody id="needsTable"></tbody>
+<thead><tr>
+<th>Student</th><th>Support item</th><th>Expected amount</th><th>Availability</th><th>Actions</th>
+</tr></thead>
+<tbody id="needsBody"></tbody>
 </table>
 </div>
-
 </div>
-
 </section>
 
-
-<!-- PLEDGES -->
-
-<section id="pledgesTab" class="tab">
-
+<section id="pledgesTab" class="panel">
 <div class="card">
-
 <h2>Donor Pledges</h2>
-
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>Date</th>
-<th>Donor</th>
-<th>Total</th>
-<th>Status</th>
-<th>Update status</th>
-</tr>
-</thead>
-
-<tbody id="pledgesTable"></tbody>
+<thead><tr>
+<th>Reference</th><th>Donor</th><th>Total</th><th>Date</th><th>Status</th>
+</tr></thead>
+<tbody id="pledgesBody"></tbody>
 </table>
 </div>
-
-<div id="pledgesMessage"></div>
-
 </div>
 
 <div class="card">
-
 <h2>Pledged Items</h2>
-
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>Student</th>
-<th>Support item</th>
-<th>Amount</th>
-<th>Date</th>
-</tr>
-</thead>
-
-<tbody id="pledgeItemsTable"></tbody>
+<thead><tr>
+<th>Pledge reference</th><th>Student</th><th>Item</th><th>Amount</th>
+</tr></thead>
+<tbody id="pledgeItemsBody"></tbody>
 </table>
 </div>
-
 </div>
-
 </section>
-
-</div>
+</section>
 </main>
 
-
 <script>
+const SUPABASE_URL = "https://hhtplinfcdwgahlhurhx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_cOXipkG4wSKIkIHwkP04JA_KunvG7T";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// ============================================
-// SUPABASE CONNECTION
-// ============================================
+let students = [];
+let needs = [];
+let pledges = [];
+let pledgeItems = [];
 
-const URL =
-"https://hhtplinfcdwgahlhurhx.supabase.co";
-
-const KEY =
-"sb_publishable_cOXipkG4wSKIkIHwkP04JA_KunvG7T5";
-
-const db = window.supabase.createClient(URL,KEY);
-
-const $ = id => document.getElementById(id);
-
-let students=[];
-let needs=[];
-
-const money=n=>"KSh "+Number(n).toLocaleString("en-KE");
-
-
-// ============================================
-// MESSAGES
-// ============================================
-
-function message(id,text,type=""){
- const el=$(id);
- el.textContent=text;
- el.className="message "+type;
+function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;",
+        '"':"&quot;", "'":"&#39;"
+    }[ch]));
 }
 
-
-// ============================================
-// ADMIN LOGIN
-// ============================================
-
-async function login(){
-
- const button=$("loginButton");
-
- button.disabled=true;
- button.textContent="Signing in...";
-
- const {data,error}=await db.auth.signInWithPassword({
-  email:$("email").value.trim(),
-  password:$("password").value
- });
-
- button.disabled=false;
- button.textContent="Sign In";
-
- if(error){
-  message("loginMessage",error.message,"error");
-  return;
- }
-
- await checkSession();
+function money(value) {
+    return "KSh " + Number(value).toLocaleString("en-KE", {
+        minimumFractionDigits:0,
+        maximumFractionDigits:2
+    });
 }
 
-
-// ============================================
-// LOGOUT
-// ============================================
-
-async function logout(){
-
- await db.auth.signOut();
- await checkSession();
-
+function showMessage(id, text, type="") {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = "message " + type;
 }
 
-
-// ============================================
-// SESSION AND ADMIN VERIFICATION
-// ============================================
-
-async function checkSession(){
-
- const {data:{user}}=await db.auth.getUser();
-
- if(!user){
-
-  $("login").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-
-  return;
- }
-
- const {data:admin,error}=await db
- .from("foundation_admins")
- .select("user_id")
- .eq("user_id",user.id)
- .maybeSingle();
-
- if(error||!admin){
-
-  await db.auth.signOut();
-
-  $("login").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-
-  message("loginMessage",
-   "This account does not have foundation administrator permission.",
-   "error");
-
-  return;
- }
-
- $("login").classList.add("hidden");
- $("dashboard").classList.remove("hidden");
-
- $("adminEmail").textContent="Signed in as "+user.email;
-
- await loadDashboard();
-
+function showTab(id, button) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
 }
 
+async function adminLogin() {
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
+    const button = document.getElementById("loginButton");
 
-// ============================================
-// TABS
-// ============================================
+    button.disabled = true;
+    button.textContent = "Signing in...";
 
-function showTab(tab){
+    const { error } = await db.auth.signInWithPassword({ email, password });
 
- document.querySelectorAll(".tab")
- .forEach(t=>t.classList.remove("active"));
+    button.disabled = false;
+    button.textContent = "Login";
 
- $(tab).classList.add("active");
+    if (error) return showMessage("loginMessage", error.message, "error");
 
+    await verifyAdmin();
 }
 
+async function verifyAdmin() {
+    const { data: sessionData } = await db.auth.getSession();
 
-// ============================================
-// LOAD DASHBOARD
-// ============================================
+    if (!sessionData.session) {
+        showLogin();
+        return;
+    }
 
-async function loadDashboard(){
+    const { data: userData } = await db.auth.getUser();
+    const user = userData.user;
 
- await Promise.all([
-  loadStudents(),
-  loadNeeds(),
-  loadPledges()
- ]);
+    if (!user) {
+        showLogin();
+        return;
+    }
 
+    const { data: admin, error } = await db
+        .from("foundation_admins")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (error || !admin) {
+        await db.auth.signOut();
+        showMessage(
+            "loginMessage",
+            "This account is not registered as a Foundation administrator.",
+            "error"
+        );
+        showLogin();
+        return;
+    }
+
+    document.getElementById("loginCard").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    await refreshAll();
 }
 
-
-// ============================================
-// LOAD STUDENTS
-// ============================================
-
-async function loadStudents(){
-
- const {data,error}=await db
- .from("foundation_students")
- .select(`
-  id,
-  student_name,
-  email,
-  student_code,
-  account_status,
-  premium_enabled,
-  premium_until,
-  student_confirmation,
-  confirmed_at,
-  created_at
- `)
- .order("created_at",{ascending:false});
-
- if(error){
-  message("studentsMessage",error.message,"error");
-  return;
- }
-
- students=data||[];
-
- $("totalStudents").textContent=students.length;
-
- $("activeStudents").textContent=
- students.filter(s=>s.account_status==="active").length;
-
- $("premiumStudents").textContent=
- students.filter(s=>
-  s.premium_enabled &&
-  s.account_status==="active" &&
-  (!s.premium_until||new Date(s.premium_until)>=new Date())
- ).length;
-
- renderStudents();
-
- updateStudentSelect();
-
+function showLogin() {
+    document.getElementById("loginCard").classList.remove("hidden");
+    document.getElementById("dashboard").classList.add("hidden");
 }
 
-
-// ============================================
-// DISPLAY STUDENTS
-// ============================================
-
-function renderStudents(){
-
- const search=$("studentSearch").value.toLowerCase();
-
- const tbody=$("studentsTable");
-
- tbody.replaceChildren();
-
- const filtered=students.filter(s=>
-  (s.student_name||"").toLowerCase().includes(search)||
-  (s.email||"").toLowerCase().includes(search)||
-  (s.student_code||"").toLowerCase().includes(search)
- );
-
- filtered.forEach(s=>{
-
-  const tr=document.createElement("tr");
-
-  function cell(value){
-   const td=document.createElement("td");
-   td.textContent=value;
-   tr.append(td);
-   return td;
-  }
-
-  cell(s.student_name);
-  cell(s.email);
-  cell(s.student_code);
-
-  cell(s.account_status);
-
-  cell(
-   s.premium_enabled
-    ? "Enabled"
-    : "Not enabled"
-  );
-
-  cell(s.student_confirmation||"Not confirmed");
-
-  const actions=cell("");
-
-  const wrap=document.createElement("div");
-  wrap.className="actions";
-
-  const premium=document.createElement("button");
-
-  premium.textContent=s.premium_enabled
-   ?"Disable Premium"
-   :"Enable Premium";
-
-  premium.onclick=()=>togglePremium(s);
-
-  wrap.append(premium);
-
-  const account=document.createElement("button");
-
-  account.textContent=s.account_status==="active"
-   ?"Suspend"
-   :"Restore";
-
-  account.className=s.account_status==="active"
-   ?"warning"
-   :"success";
-
-  account.onclick=()=>toggleAccount(s);
-
-  wrap.append(account);
-
-  const remove=document.createElement("button");
-
-  remove.textContent="Delete";
-  remove.className="danger";
-
-  remove.onclick=()=>deleteStudent(s);
-
-  wrap.append(remove);
-
-  actions.append(wrap);
-
-  tbody.append(tr);
-
- });
-
- if(filtered.length===0){
-
-  const tr=document.createElement("tr");
-  const td=document.createElement("td");
-
-  td.colSpan=7;
-  td.textContent="No matching students found.";
-
-  tr.append(td);
-  tbody.append(tr);
-
- }
-
+async function adminLogout() {
+    await db.auth.signOut();
+    showLogin();
 }
 
-
-// ============================================
-// STUDENT DROPDOWN
-// ============================================
-
-function updateStudentSelect(){
-
- const select=$("studentSelect");
-
- select.replaceChildren();
-
- const first=document.createElement("option");
- first.value="";
- first.textContent="Select student";
-
- select.append(first);
-
- students
- .filter(s=>s.account_status==="active")
- .forEach(s=>{
-
-  const option=document.createElement("option");
-
-  option.value=s.id;
-  option.textContent=s.student_name+" ("+s.student_code+")";
-
-  select.append(option);
-
- });
-
+async function refreshAll() {
+    await Promise.all([
+        loadStudents(),
+        loadNeeds(),
+        loadPledges()
+    ]);
+    updateStats();
 }
 
+async function loadStudents() {
+    const { data, error } = await db
+        .from("foundation_students")
+        .select("*")
+        .order("created_at", { ascending:false });
 
-// ============================================
-// ACTIVATE / DEACTIVATE PREMIUM
-// ============================================
+    if (error) {
+        showMessage("adminMessage", error.message, "error");
+        return;
+    }
 
-async function togglePremium(student){
-
- let enabled=!student.premium_enabled;
- let until=null;
-
- if(enabled){
-
-  const date=prompt(
-   "Enter premium expiry date (YYYY-MM-DD). Leave blank for no expiry:"
-  );
-
-  if(date===null)return;
-
-  if(date){
-
-   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){
-    alert("Use YYYY-MM-DD format.");
-    return;
-   }
-
-   const parsed=new Date(date+"T23:59:59");
-
-   if(isNaN(parsed)||
-      parsed.toISOString().slice(0,10)!==date){
-    alert("Invalid expiry date.");
-    return;
-   }
-
-   until=parsed.toISOString();
-  }
-
- }else{
-
-  if(!confirm("Deactivate premium access for this student?"))return;
-
- }
-
- const {error}=await db
- .from("foundation_students")
- .update({
-  premium_enabled:enabled,
-  premium_until:until
- })
- .eq("id",student.id);
-
- if(error){
-  alert(error.message);
-  return;
- }
-
- await loadStudents();
-
+    students = data || [];
+    renderStudents();
+    fillStudentSelect();
 }
 
+function renderStudents() {
+    const search = document.getElementById("studentSearch").value.toLowerCase();
+    const body = document.getElementById("studentsBody");
+    body.replaceChildren();
 
-// ============================================
-// SUSPEND / RESTORE STUDENT
-// ============================================
+    const filtered = students.filter(s =>
+        [s.student_name, s.email, s.student_code]
+        .some(v => String(v || "").toLowerCase().includes(search))
+    );
 
-async function toggleAccount(student){
+    filtered.forEach(s => {
+        const row = document.createElement("tr");
 
- const suspend=student.account_status==="active";
+        const premiumActive = s.premium_enabled &&
+            (!s.premium_until || new Date(s.premium_until) > new Date());
 
- if(!confirm(
-  suspend
-   ?"Suspend this student's account?"
-   :"Restore this student's account?"
- ))return;
+        row.innerHTML = `
+            <td><b>${esc(s.student_name)}</b><br>
+                <span class="small">${esc(s.email)}</span></td>
+            <td>${esc(s.student_code)}</td>
+            <td>${esc(s.account_status)}</td>
+            <td>${premiumActive ? "Active" : "Inactive"}
+                ${s.premium_until ? "<br><span class='small'>Until " +
+                    esc(new Date(s.premium_until).toLocaleDateString()) +
+                    "</span>" : ""}</td>
+            <td>${esc(s.student_confirmation || "Not confirmed")}</td>
+            <td class="actions">
+                <button onclick="togglePremium('${s.id}')">Premium</button>
+                <button class="secondary" onclick="toggleAccount('${s.id}')">
+                    ${s.account_status === "active" ? "Suspend" : "Restore"}
+                </button>
+                <button class="danger" onclick="deleteStudent('${s.id}')">Delete</button>
+            </td>`;
+        body.appendChild(row);
+    });
 
- const {error}=await db
- .from("foundation_students")
- .update({
-  account_status:suspend?"suspended":"active"
- })
- .eq("id",student.id);
-
- if(error){
-  alert(error.message);
-  return;
- }
-
- await loadStudents();
-
+    if (!filtered.length) {
+        body.innerHTML = "<tr><td colspan='6'>No matching students found.</td></tr>";
+    }
 }
 
+function fillStudentSelect() {
+    const select = document.getElementById("needStudent");
+    select.replaceChildren();
 
-// ============================================
-// DELETE STUDENT
-// REQUIRES SECURE EDGE FUNCTION
-// ============================================
-
-async function deleteStudent(student){
-
- const confirmation=prompt(
-  "To permanently delete "+student.student_name+
-  ", type DELETE"
- );
-
- if(confirmation!=="DELETE")return;
-
- const {data:{session}}=await db.auth.getSession();
-
- if(!session){
-  alert("Please sign in again.");
-  return;
- }
-
- const {data,error}=await db.functions.invoke(
-  "delete-foundation-student",
-  {
-   body:{
-    student_id:student.id
-   }
-  }
- );
-
- if(error){
-  alert("Deletion failed: "+error.message+
-   ". Make sure the secure deletion function is deployed.");
-  return;
- }
-
- if(!data?.success){
-  alert(data?.message||"Student could not be deleted.");
-  return;
- }
-
- alert("Student account deleted.");
-
- await loadDashboard();
-
+    students.filter(s => s.account_status === "active").forEach(s => {
+        const option = document.createElement("option");
+        option.value = s.id;
+        option.textContent = s.student_name + " (" + s.student_code + ")";
+        select.appendChild(option);
+    });
 }
 
+async function togglePremium(id) {
+    const student = students.find(s => s.id === id);
+    if (!student) return;
 
-// ============================================
-// ADD SUPPORT ITEM
-// ============================================
+    const currentlyActive = student.premium_enabled &&
+        (!student.premium_until || new Date(student.premium_until) > new Date());
 
-async function addNeed(){
+    if (currentlyActive) {
+        if (!confirm("Deactivate premium access for " + student.student_name + "?")) return;
 
- const student_id=$("studentSelect").value;
- const amount=Number($("amount").value);
+        const { error } = await db.from("foundation_students")
+            .update({ premium_enabled:false, premium_until:null })
+            .eq("id", id);
 
- if(!student_id||!amount||amount<=0){
-  message("needMessage",
-   "Select a student and enter a valid amount.","error");
-  return;
- }
+        if (error) return showMessage("adminMessage", error.message, "error");
+    } else {
+        const expiry = prompt(
+            "Enter premium expiry date as YYYY-MM-DD. Leave blank for no expiry:",
+            ""
+        );
 
- const {error}=await db
- .from("foundation_needs")
- .insert({
-  student_id,
-  item_name:$("itemName").value,
-  description:$("description").value.trim()||null,
-  expected_amount:amount,
-  currency:"KES"
- });
+        if (expiry === null) return;
 
- if(error){
-  message("needMessage",error.message,"error");
-  return;
- }
+        let until = null;
 
- message("needMessage","Support item successfully added.","ok");
+        if (expiry.trim()) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry.trim()) ||
+                Number.isNaN(Date.parse(expiry.trim() + "T23:59:59Z"))) {
+                return alert("Enter the date in YYYY-MM-DD format.");
+            }
+            until = new Date(expiry.trim() + "T23:59:59Z").toISOString();
+        }
 
- $("amount").value="";
- $("description").value="";
+        const { error } = await db.from("foundation_students")
+            .update({ premium_enabled:true, premium_until:until })
+            .eq("id", id);
 
- await loadNeeds();
+        if (error) return showMessage("adminMessage", error.message, "error");
+    }
 
+    await loadStudents();
+    updateStats();
 }
 
+async function toggleAccount(id) {
+    const student = students.find(s => s.id === id);
+    if (!student) return;
 
-// ============================================
-// LOAD SUPPORT ITEMS
-// ============================================
+    const next = student.account_status === "active" ? "suspended" : "active";
 
-async function loadNeeds(){
+    if (!confirm(next === "suspended"
+        ? "Suspend this student's account?"
+        : "Restore this student's account?")) return;
 
- const {data,error}=await db
- .from("foundation_needs")
- .select(`
-  id,
-  student_id,
-  item_name,
-  description,
-  expected_amount,
-  is_available,
-  foundation_students(student_name)
- `)
- .order("created_at",{ascending:false});
+    const { error } = await db.from("foundation_students")
+        .update({ account_status:next })
+        .eq("id", id);
 
- if(error){
-  message("needMessage",error.message,"error");
-  return;
- }
+    if (error) return showMessage("adminMessage", error.message, "error");
 
- needs=data||[];
-
- const tbody=$("needsTable");
- tbody.replaceChildren();
-
- needs.forEach(n=>{
-
-  const tr=document.createElement("tr");
-
-  function cell(value){
-   const td=document.createElement("td");
-   td.textContent=value;
-   tr.append(td);
-   return td;
-  }
-
-  cell(n.foundation_students?.student_name||"Student");
-  cell(n.item_name);
-  cell(money(n.expected_amount));
-  cell(n.is_available?"Available":"Unavailable");
-
-  const action=cell("");
-
-  const toggle=document.createElement("button");
-
-  toggle.textContent=n.is_available
-   ?"Remove from listings"
-   :"Make available";
-
-  toggle.className=n.is_available?"warning":"success";
-
-  toggle.onclick=()=>toggleNeed(n);
-
-  const edit=document.createElement("button");
-
-  edit.textContent="Edit";
-  edit.onclick=()=>editNeed(n);
-
-  const remove=document.createElement("button");
-
-  remove.textContent="Delete";
-  remove.className="danger";
-  remove.onclick=()=>deleteNeed(n);
-
-  action.append(toggle,edit,remove);
-
-  tbody.append(tr);
-
- });
-
+    await loadStudents();
+    await loadNeeds();
+    updateStats();
 }
 
+async function deleteStudent(id) {
+    const student = students.find(s => s.id === id);
+    if (!student) return;
 
-// ============================================
-// CHANGE ITEM AVAILABILITY
-// ============================================
+    const confirmation = prompt(
+        "This permanently deletes the student's Auth account and profile. Type DELETE to continue:"
+    );
 
-async function toggleNeed(item){
+    if (confirmation !== "DELETE") return;
 
- const {error}=await db
- .from("foundation_needs")
- .update({
-  is_available:!item.is_available
- })
- .eq("id",item.id);
+    const { data, error } = await db.functions.invoke(
+        "delete-foundation-student",
+        { body: { student_id:id } }
+    );
 
- if(error){
-  alert(error.message);
-  return;
- }
+    if (error) return showMessage("adminMessage", error.message, "error");
+    if (!data || !data.success) {
+        return showMessage("adminMessage", data?.message || "Deletion failed.", "error");
+    }
 
- await loadNeeds();
-
+    showMessage("adminMessage", "Student account deleted.", "success");
+    await refreshAll();
 }
 
+// SUPPORT NEEDS
+async function addNeed() {
+    const student_id = document.getElementById("needStudent").value;
+    const item_name = document.getElementById("needName").value.trim();
+    const description = document.getElementById("needDescription").value.trim();
+    const expected_amount = Number(document.getElementById("needAmount").value);
 
-// ============================================
-// EDIT SUPPORT ITEM
-// ============================================
+    if (!student_id || !item_name || !Number.isFinite(expected_amount) || expected_amount <= 0) {
+        return showMessage("needMessage", "Select a student, enter an item and enter a valid amount.", "error");
+    }
 
-async function editNeed(item){
+    const { error } = await db.from("foundation_needs").insert({
+        student_id,
+        item_name,
+        description,
+        expected_amount,
+        currency:"KES",
+        is_available:true
+    });
 
- const name=prompt("Support item name:",item.item_name);
+    if (error) return showMessage("needMessage", error.message, "error");
 
- if(name===null)return;
+    document.getElementById("needName").value = "";
+    document.getElementById("needDescription").value = "";
+    document.getElementById("needAmount").value = "";
 
- const amount=prompt(
-  "Expected amount in KSh:",
-  item.expected_amount
- );
-
- if(amount===null)return;
-
- const description=prompt(
-  "Description:",
-  item.description||""
- );
-
- if(description===null)return;
-
- if(!name.trim()||!Number(amount)||Number(amount)<=0){
-  alert("Enter a valid name and amount.");
-  return;
- }
-
- const {error}=await db
- .from("foundation_needs")
- .update({
-  item_name:name.trim(),
-  expected_amount:Number(amount),
-  description:description.trim()||null
- })
- .eq("id",item.id);
-
- if(error){
-  alert(error.message);
-  return;
- }
-
- await loadNeeds();
-
+    showMessage("needMessage", "Support item added successfully.", "success");
+    await loadNeeds();
 }
 
+async function loadNeeds() {
+    const { data, error } = await db.from("foundation_needs")
+        .select("*")
+        .order("created_at", { ascending:false });
 
-// ============================================
-// DELETE SUPPORT ITEM
-// ============================================
+    if (error) {
+        showMessage("adminMessage", error.message, "error");
+        return;
+    }
 
-async function deleteNeed(item){
-
- if(!confirm("Delete this support item?"))return;
-
- const {error}=await db
- .from("foundation_needs")
- .delete()
- .eq("id",item.id);
-
- if(error){
-  alert(error.message);
-  return;
- }
-
- await loadNeeds();
-
+    needs = data || [];
+    renderNeeds();
 }
 
+function renderNeeds() {
+    const body = document.getElementById("needsBody");
+    body.replaceChildren();
 
-// ============================================
-// LOAD DONOR PLEDGES
-// ============================================
+    needs.forEach(n => {
+        const student = students.find(s => s.id === n.student_id);
+        const row = document.createElement("tr");
 
-async function loadPledges(){
+        row.innerHTML = `
+            <td>${esc(student?.student_name || "Deleted student")}</td>
+            <td><b>${esc(n.item_name)}</b><br>
+                <span class="small">${esc(n.description || "")}</span></td>
+            <td>${money(n.expected_amount)}</td>
+            <td>${n.is_available ? "Available" : "Hidden"}</td>
+            <td>
+                <button onclick="editNeed('${n.id}')">Edit</button>
+                <button class="secondary" onclick="toggleNeed('${n.id}')">
+                    ${n.is_available ? "Hide" : "Show"}
+                </button>
+                <button class="danger" onclick="deleteNeed('${n.id}')">Delete</button>
+            </td>`;
+        body.appendChild(row);
+    });
 
- const {data,error}=await db
- .from("foundation_pledges")
- .select("*")
- .order("created_at",{ascending:false});
-
- if(error){
-  message("pledgesMessage",error.message,"error");
-  return;
- }
-
- const pledges=data||[];
-
- $("totalPledges").textContent=pledges.length;
-
- const tbody=$("pledgesTable");
- tbody.replaceChildren();
-
- pledges.forEach(p=>{
-
-  const tr=document.createElement("tr");
-
-  function cell(value){
-   const td=document.createElement("td");
-   td.textContent=value;
-   tr.append(td);
-   return td;
-  }
-
-  cell(new Date(p.created_at).toLocaleDateString());
-  cell(p.donor_name||"Anonymous");
-  cell(money(p.total_amount));
-  cell(p.status);
-
-  const action=cell("");
-
-  const select=document.createElement("select");
-
-  [
-   "pledged",
-   "payment_pending",
-   "paid",
-   "completed",
-   "cancelled"
-  ].forEach(status=>{
-
-   const option=document.createElement("option");
-   option.value=status;
-   option.textContent=status;
-
-   if(status===p.status)option.selected=true;
-
-   select.append(option);
-
-  });
-
-  select.onchange=()=>updatePledgeStatus(p.id,select.value);
-
-  action.append(select);
-  tbody.append(tr);
-
- });
-
-
- // LOAD PLEDGE ITEMS
-
- const {data:items,error:itemError}=await db
- .from("foundation_pledge_items")
- .select("*")
- .order("created_at",{ascending:false});
-
- const itemBody=$("pledgeItemsTable");
- itemBody.replaceChildren();
-
- if(itemError){
-  message("pledgesMessage",itemError.message,"error");
-  return;
- }
-
- (items||[]).forEach(item=>{
-
-  const tr=document.createElement("tr");
-
-  [
-   item.student_name,
-   item.item_name,
-   money(item.amount),
-   new Date(item.created_at).toLocaleDateString()
-  ].forEach(value=>{
-
-   const td=document.createElement("td");
-   td.textContent=value;
-   tr.append(td);
-
-  });
-
-  itemBody.append(tr);
-
- });
-
+    if (!needs.length) {
+        body.innerHTML = "<tr><td colspan='5'>No support needs have been added.</td></tr>";
+    }
 }
 
+async function editNeed(id) {
+    const n = needs.find(x => x.id === id);
+    if (!n) return;
 
-// ============================================
-// UPDATE PLEDGE STATUS
-// ============================================
+    const name = prompt("Support item name:", n.item_name);
+    if (name === null) return;
 
-async function updatePledgeStatus(id,status){
+    const description = prompt("Description:", n.description || "");
+    if (description === null) return;
 
- const {error}=await db
- .from("foundation_pledges")
- .update({status})
- .eq("id",id);
+    const amount = prompt("Expected amount in KSh:", n.expected_amount);
+    if (amount === null) return;
 
- if(error){
-  alert(error.message);
-  return;
- }
+    const expected_amount = Number(amount);
 
- await loadPledges();
+    if (!name.trim() || !Number.isFinite(expected_amount) || expected_amount <= 0) {
+        return alert("Enter a valid item name and amount.");
+    }
 
+    const { error } = await db.from("foundation_needs")
+        .update({
+            item_name:name.trim(),
+            description:description.trim(),
+            expected_amount
+        })
+        .eq("id", id);
+
+    if (error) return showMessage("adminMessage", error.message, "error");
+    await loadNeeds();
 }
 
+async function toggleNeed(id) {
+    const n = needs.find(x => x.id === id);
+    if (!n) return;
 
-// ============================================
-// AUTH STATE
-// ============================================
+    const { error } = await db.from("foundation_needs")
+        .update({ is_available:!n.is_available })
+        .eq("id", id);
 
-db.auth.onAuthStateChange((event,session)=>{
+    if (error) return showMessage("adminMessage", error.message, "error");
+    await loadNeeds();
+}
 
- if(event==="SIGNED_OUT"){
-  $("login").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
- }
+async function deleteNeed(id) {
+    if (!confirm("Delete this support item? Existing pledge records will be preserved.")) return;
 
-});
+    const { error } = await db.from("foundation_needs").delete().eq("id", id);
 
+    if (error) return showMessage("adminMessage", error.message, "error");
+    await loadNeeds();
+}
 
-// ============================================
-// INITIALIZE
-// ============================================
+// PLEDGES
+async function loadPledges() {
+    const [pledgeResult, itemResult] = await Promise.all([
+        db.from("foundation_pledges").select("*").order("created_at", { ascending:false }),
+        db.from("foundation_pledge_items").select("*").order("created_at", { ascending:false })
+    ]);
 
-checkSession();
+    if (pledgeResult.error) {
+        showMessage("adminMessage", pledgeResult.error.message, "error");
+        return;
+    }
+    if (itemResult.error) {
+        showMessage("adminMessage", itemResult.error.message, "error");
+        return;
+    }
 
+    pledges = pledgeResult.data || [];
+    pledgeItems = itemResult.data || [];
+    renderPledges();
+}
+
+function renderPledges() {
+    const body = document.getElementById("pledgesBody");
+    body.replaceChildren();
+
+    pledges.forEach(p => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${esc(p.id)}</td>
+            <td>${esc(p.donor_name || "Anonymous")}</td>
+            <td>${money(p.total_amount)}</td>
+            <td>${esc(new Date(p.created_at).toLocaleString())}</td>
+            <td>
+                <select onchange="updatePledgeStatus('${p.id}',this.value)">
+                    ${["pledged","payment_pending","paid","completed","cancelled"].map(v =>
+                        `<option value="${v}" ${p.status===v?"selected":""}>${v.replace("_"," ")}</option>`
+                    ).join("")}
+                </select>
+            </td>`;
+        body.appendChild(row);
+    });
+
+    if (!pledges.length) {
+        body.innerHTML = "<tr><td colspan='5'>No pledges have been submitted.</td></tr>";
+    }
+
+    const itemsBody = document.getElementById("pledgeItemsBody");
+    itemsBody.replaceChildren();
+
+    pledgeItems.forEach(item => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${esc(item.pledge_id)}</td>
+            <td>${esc(item.student_name)}</td>
+            <td>${esc(item.item_name)}</td>
+            <td>${money(item.amount)}</td>`;
+        itemsBody.appendChild(row);
+    });
+
+    if (!pledgeItems.length) {
+        itemsBody.innerHTML = "<tr><td colspan='4'>No pledged items yet.</td></tr>";
+    }
+}
+
+async function updatePledgeStatus(id, status) {
+    const { error } = await db.from("foundation_pledges")
+        .update({ status })
+        .eq("id", id);
+
+    if (error) {
+        showMessage("adminMessage", error.message, "error");
+        await loadPledges();
+        return;
+    }
+
+    showMessage("adminMessage", "Pledge status updated.", "success");
+    await loadPledges();
+    updateStats();
+}
+
+function updateStats() {
+    document.getElementById("statStudents").textContent = students.length;
+    document.getElementById("statActive").textContent =
+        students.filter(s => s.account_status === "active").length;
+    document.getElementById("statPremium").textContent =
+        students.filter(s => s.premium_enabled &&
+            (!s.premium_until || new Date(s.premium_until) > new Date())).length;
+    document.getElementById("statPledges").textContent = pledges.length;
+}
+
+// Check for an existing administrator session on page load.
+async function initialize() {
+    const { data } = await db.auth.getSession();
+    if (data.session) await verifyAdmin();
+}
+
+initialize();
 </script>
-
 </body>
 </html>
