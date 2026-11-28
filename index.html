@@ -6,9 +6,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Smart Elimu Foundation | Education Support</title>
 <meta name="description" content="Smart Elimu Foundation connects students with sponsors to support their educational needs.">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+
+<script>
+window.addEventListener("load", function () {
+
+    if (!window.supabase || !window.supabase.createClient) {
+        console.error("Supabase library failed to load.");
+        alert("Supabase library failed to load. Check your internet connection.");
+        return;
+    }
+
+    const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+    window.foundationClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
+    );
+
+    console.log("Smart Elimu Foundation Supabase initialized.");
+
+});
+</script>
 
 <style>
 :root {
