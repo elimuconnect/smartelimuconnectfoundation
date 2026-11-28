@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Elimu Foundation</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f2f6fb;
+ color:#18324b;
+}
+
+header{
+ background:linear-gradient(120deg,#102a43,#1464c5);
+ color:white;
+ padding:30px 15px;
+ text-align:center;
+}
+
+header h1{margin:0 0 8px}
+
+nav{
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ background:white;
+ padding:12px;
+}
+
+button{
+ border:0;
+ padding:13px 17px;
+ border-radius:9px;
+ background:#1464c5;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+nav button{
+ background:#eaf1f8;
+ color:#102a43;
+}
+
+main{
+ max-width:850px;
+ margin:25px auto;
+ padding:0 14px;
+}
+
+.card{
+ background:white;
+ padding:22px;
+ border-radius:15px;
+ margin-bottom:20px;
+ box-shadow:0 5px 20px #1231;
+}
+
+.panel{display:none}
+.panel.active{display:block}
+
+label{
+ display:block;
+ font-weight:bold;
+ margin:15px 0 6px;
+}
+
+input{
+ width:100%;
+ padding:12px;
+ border:1px solid #ccd6e0;
+ border-radius:8px;
+ font-size:15px;
+}
+
+.item{
+ display:flex;
+ align-items:flex-start;
+ gap:12px;
+ border:1px solid #dce5ee;
+ padding:14px;
+ border-radius:10px;
+ margin:10px 0;
+}
+
+.item input{
+ width:19px;
+}
+
+.item-info{flex:1}
+
+.amount{
+ color:#07805e;
+ font-weight:bold;
+ white-space:nowrap;
+}
+
+.total{
+ background:#102a43;
+ color:white;
+ padding:18px;
+ border-radius:10px;
+ display:flex;
+ justify-content:space-between;
+ margin-top:15px;
+}
+
+.total strong{font-size:23px}
+
+.message{
+ padding:13px;
+ margin-top:14px;
+ border-radius:9px;
+ background:#edf5fb;
+}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:#718096;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Smart Elimu Foundation</h1>
+<p>An initiative of Smart Elimu Connect</p>
+</header>
+
+<nav>
+<button onclick="showPage('sponsor')">
+Sponsor a Student
+</button>
+
+<button onclick="showPage('student')">
+Student Access
+</button>
+</nav>
+
+<main>
+
+<!-- SPONSOR SECTION -->
+
+<section id="sponsor" class="panel active">
+
+<div class="card">
+
+<h2>Support a Student</h2>
+
+<p>
+Select one or more educational needs.
+Your contribution total will calculate automatically.
+</p>
+
+<div id="needsList">
+Loading available support...
+</div>
+
+<div class="total">
+<span>Total Contribution</span>
+<strong id="total">KSh 0</strong>
+</div>
+
+<label>Your name (optional)</label>
+
+<input id="donorName"
+placeholder="Donor or organisation name">
+
+<button onclick="submitPledge()"
+style="width:100%;margin-top:18px">
+Continue with Selected Items
+</button>
+
+<div id="pledgeMessage"></div>
+
+<p style="font-size:12px;color:#718096">
+Submitting records a pledge, not a completed payment.
+</p>
+
+</div>
+</section>
+
+
+<!-- STUDENT SECTION -->
+
+<section id="student" class="panel">
+
+<div class="card">
+
+<h2>Check Your Premium Access</h2>
+
+<p>
+Enter your nickname and the student code given to you.
+</p>
+
+<label>Your name or nickname</label>
+
+<input id="nickname"
+maxlength="40"
+placeholder="Enter your name">
+
+<label>Student code</label>
+
+<input id="studentCode"
+maxlength="30"
+placeholder="ELM-XXXXXXXXXX">
+
+<button onclick="checkStudent()"
+style="width:100%;margin-top:18px">
+Check My Access
+</button>
+
+<div id="studentResult"></div>
+
+</div>
+</section>
+
+</main>
+
+<footer>
+Smart Elimu Foundation
+</footer>
+
+<script>
+
+// YOUR SUPABASE CONNECTION
+
+const SUPABASE_URL =
+"https://hhtplinfcdwgahlhurhx.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_cOXipkG4wSKIkIHwkP04JA_KunvG7T";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+let needs=[];
+let selected=new Set();
+
+function money(value){
+ return "KSh "+Number(value).toLocaleString("en-KE");
+}
+
+function showPage(page){
+
+ document.querySelectorAll(".panel")
+ .forEach(p=>p.classList.remove("active"));
+
+ document.getElementById(page)
+ .classList.add("active");
+
+}
+
+
+// LOAD SUPPORT ITEMS
+
+async function loadNeeds(){
+
+ const {data,error}=await db
+ .from("foundation_needs")
+ .select(`
+  id,
+  item_name,
+  description,
+  expected_amount,
+  foundation_students(nickname)
+ `)
+ .eq("is_available",true)
+ .order("created_at",{ascending:false});
+
+ if(error){
+  document.getElementById("needsList")
+  .textContent="Unable to load support items.";
+  return;
+ }
+
+ needs=data||[];
+
+ const container=document.getElementById("needsList");
+ container.innerHTML="";
+
+ if(needs.length===0){
+  container.textContent="No support items currently available.";
+  return;
+ }
+
+ needs.forEach(item=>{
+
+  const label=document.createElement("label");
+  label.className="item";
+
+  const checkbox=document.createElement("input");
+  checkbox.type="checkbox";
+  checkbox.value=item.id;
+
+  checkbox.onchange=()=>{
+
+   if(checkbox.checked){
+    selected.add(item.id);
+   }else{
+    selected.delete(item.id);
+   }
+
+   calculateTotal();
+  };
+
+  const info=document.createElement("div");
+  info.className="item-info";
+
+  const title=document.createElement("b");
+  title.textContent=item.item_name;
+
+  const student=document.createElement("div");
+  student.textContent=
+  "Student: "+
+  (item.foundation_students?.nickname||"Student");
+
+  const description=document.createElement("div");
+  description.textContent=item.description||"Educational support";
+
+  info.append(title,student,description);
+
+  const amount=document.createElement("span");
+  amount.className="amount";
+  amount.textContent=money(item.expected_amount);
+
+  label.append(checkbox,info,amount);
+
+  container.append(label);
+
+ });
+ calculateTotal();
+}
+
+
+// AUTOMATIC TOTAL
+
+function calculateTotal(){
+
+ const total=needs
+ .filter(n=>selected.has(n.id))
+ .reduce((sum,n)=>sum+Number(n.expected_amount),0);
+
+ document.getElementById("total")
+ .textContent=money(total);
+}
+
+
+// SAVE DONOR PLEDGE
+
+async function submitPledge(){
+
+ const ids=[...selected];
+
+ const message=document.getElementById("pledgeMessage");
+ message.textContent="";
+
+ if(ids.length===0){
+  message.textContent="Please select at least one item.";
+  return;
+ }
+
+ const {data,error}=await db.rpc(
+  "create_foundation_pledge",
+  {
+   p_need_ids:ids,
+   p_donor_name:
+   document.getElementById("donorName").value.trim()||null
+  }
+ );
+
+ if(error){
+  message.textContent=error.message;
+  return;
+ }
+
+ if(!data.ok){
+  message.textContent=data.message;
+  return;
+ }
+
+ message.innerHTML="";
+
+ const result=document.createElement("div");
+ result.className="message";
+
+ result.textContent=
+ "Your pledge has been recorded. Reference: "+
+ data.pledge_id+
+ ". Total: "+money(data.total_amount)+
+ ". Payment has not yet been made.";
+
+ message.append(result);
+
+ selected.clear();
+ loadNeeds();
+}
+
+
+// STUDENT PREMIUM CHECK
+
+async function checkStudent(){
+
+ const nickname=
+ document.getElementById("nickname").value.trim();
+
+ const code=
+ document.getElementById("studentCode").value.trim();
+
+ const result=document.getElementById("studentResult");
+
+ result.textContent="";
+
+ if(!nickname||!code){
+  result.textContent="Enter your nickname and student code.";
+  return;
+ }
+
+ const {data,error}=await db.rpc(
+  "check_foundation_student",
+  {
+   p_nickname:nickname,
+   p_code:code
+  }
+ );
+
+ if(error){
+  result.textContent=error.message;
+  return;
+ }
+
+ if(!data.ok){
+  result.textContent=data.message;
+  return;
+ }
+
+ const box=document.createElement("div");
+ box.className="message";
+
+ const status=document.createElement("h3");
+
+ status.textContent=data.premium_enabled
+ ? "Premium access is ACTIVATED"
+ : "Premium access is NOT ACTIVE YET";
+
+ status.style.color=data.premium_enabled
+ ? "green":"#a45b00";
+
+ box.append(status);
+
+ const question=document.createElement("p");
+
+ question.textContent=
+ "Can you now use the premium features in Elimu Connect?";
+
+ box.append(question);
+
+ const yes=document.createElement("button");
+ yes.textContent="Yes, it works";
+
+ const no=document.createElement("button");
+ no.textContent="No, not yet";
+ no.style.marginLeft="8px";
+
+ const feedback=document.createElement("p");
+
+ async function confirm(works){
+
+  yes.disabled=true;
+  no.disabled=true;
+
+  const {data,error}=await db.rpc(
+   "confirm_foundation_access",
+   {
+    p_nickname:nickname,
+    p_code:code,
+    p_works:works
+   }
+  );
+
+  feedback.textContent=error
+  ? error.message
+  : data.message;
+ }
+
+ yes.onclick=()=>confirm(true);
+ no.onclick=()=>confirm(false);
+
+ box.append(yes,no,feedback);
+
+ result.append(box);
+}
+
+loadNeeds();
+
+</script>
+</body>
+</html>
