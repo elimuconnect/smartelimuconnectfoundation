@@ -7,7 +7,22 @@
 <title>Foundation Admin | Smart Elimu Connect</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+
+<script>
+/* SUPABASE INITIALIZATION */
+const SUPABASE_URL = "https://hhtplinfcdwgahlhurhx.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_cOXipkG4wSKIkIHwkP04JA_KunvG7T5";
+
+if (!window.supabase || !window.supabase.createClient) {
+    console.error("Supabase library failed to load.");
+} else {
+    window.foundationClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY
+    );
+    console.log("Smart Elimu Foundation Admin Supabase initialized.");
+}
+</script>
 
 <style>
 :root {
@@ -172,6 +187,7 @@ th {background:#f5f8fb;color:var(--navy)}
 .toolbar input,.toolbar select {max-width:250px}
 .small-btn {padding:7px 9px;font-size:12px}
 #app {display:none}
+#adminControls {display:none}
 @media(max-width:760px) {
   .layout {display:block}
   aside {
@@ -188,6 +204,7 @@ th {background:#f5f8fb;color:var(--navy)}
     margin:0 5px 0 0;
   }
   main {padding:15px}
+  .login-wrap {margin:30px 15px}
 }
 </style>
 </head>
@@ -199,7 +216,7 @@ th {background:#f5f8fb;color:var(--navy)}
     <strong>SMART ELIMU FOUNDATION</strong>
     <small>Administrator Control Centre · Smart Elimu Connect Limited</small>
   </div>
-  <div>
+  <div id="adminControls">
     <span id="adminEmail" style="font-size:13px"></span>
     <button class="gold" onclick="logoutAdmin()">Logout</button>
   </div>
@@ -210,13 +227,17 @@ th {background:#f5f8fb;color:var(--navy)}
   <h1>Administrator Login</h1>
   <p class="muted">Sign in using your authorized Foundation administrator account.</p>
 
-  <label>Email Address</label>
-  <input id="loginEmail" type="email" autocomplete="username">
+  <form onsubmit="event.preventDefault();loginAdmin();">
+    <label>Email Address</label>
+    <input id="loginEmail" type="email" autocomplete="username" required>
 
-  <label>Password</label>
-  <input id="loginPassword" type="password" autocomplete="current-password">
+    <label>Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required>
 
-  <button class="primary" style="width:100%" onclick="loginAdmin()">Sign In</button>
+    <button id="loginButton" class="primary" type="submit" style="width:100%">
+      Sign In
+    </button>
+  </form>
   <div id="loginMessage"></div>
 </section>
 
@@ -503,49 +524,136 @@ th {background:#f5f8fb;color:var(--navy)}
 </div>
 
 <script>
+/* --------------------------------------------------
+   FOUNDATION ADMIN APPLICATION
+-------------------------------------------------- */
+
+const db = window.foundationClient;
 const $ = id => document.getElementById(id);
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
 })[c]);
 
 const kes = value => new Intl.NumberFormat("en-KE", {
-  style:"currency", currency:"KES"
+  style:"currency",
+  currency:"KES"
 }).format(Number(value || 0));
 
-const dateText = value => value
-  ? new Date(value).toLocaleString("en-KE")
-  : "—";
+const dateText = value => {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleString("en-KE");
+};
 
-function showMessage(id, text, type="notice") {
-  $(id).innerHTML = `<div class="notice ${type}">${esc(text)}</div>`;
+function showMessage(id, message, type="notice") {
+  const element = $(id);
+  if (!element) return;
+  element.innerHTML = `<div class="notice ${type}">${esc(message)}</div>`;
+}
+
+function clearMessage(id) {
+  if ($(id)) $(id).innerHTML = "";
+}
+
+function setButtonLoading(id, loading, loadingText="Please wait...") {
+  const button = $(id);
+  if (!button) return;
+
+  if (loading) {
+    button.dataset.originalText = button.textContent;
+    button.textContent = loadingText;
+    button.disabled = true;
+  } else {
+    button.textContent = button.dataset.originalText || "Submit";
+    button.disabled = false;
+  }
 }
 
 let studentsCache = [];
 let needsCache = [];
 let pledgesCache = [];
 let adminVerified = false;
+let verificationInProgress = false;
+
+/* --------------------------------------------------
+   INITIALIZATION CHECK
+-------------------------------------------------- */
+
+if (!db || !db.auth || typeof db.rpc !== "function") {
+  console.error("Foundation Supabase client is unavailable.");
+
+  showMessage(
+    "loginMessage",
+    "Supabase could not initialize. Check your internet connection and Supabase CDN configuration.",
+    "error"
+  );
+}
+
+/* --------------------------------------------------
+   NAVIGATION
+-------------------------------------------------- */
 
 function openPage(name, button) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  $("page-" + name).classList.add("active");
+  if (!adminVerified) {
+    showMessage("loginMessage", "Please sign in as an administrator.", "error");
+    return;
+  }
 
-  document.querySelectorAll("aside button").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  const target = $("page-" + name);
+  if (target) target.classList.add("active");
+
+  document.querySelectorAll("aside button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
   if (button) button.classList.add("active");
 
   const loaders = {
     dashboard: loadDashboard,
     students: loadStudents,
-    needs: async () => { await loadStudents(); await loadNeeds(); },
+    needs: async () => {
+      await loadStudents();
+      await loadNeeds();
+    },
     pledges: loadPledges,
-    payments: async () => { await loadPledges(); await loadPayments(); },
-    premium: async () => { await loadStudents(); await loadPremium(); }
+    payments: async () => {
+      await loadPledges();
+      await loadPayments();
+    },
+    premium: async () => {
+      await loadStudents();
+      await loadPremium();
+    }
   };
 
-  if (loaders[name]) loaders[name]();
+  if (loaders[name]) {
+    loaders[name]().catch(error => {
+      console.error("Page loading error:", error);
+    });
+  }
 }
 
+/* --------------------------------------------------
+   ADMIN LOGIN AND VERIFICATION
+-------------------------------------------------- */
+
 async function loginAdmin() {
+  if (!db || !db.auth) {
+    showMessage("loginMessage", "Supabase is not initialized.", "error");
+    return;
+  }
+
   const email = $("loginEmail").value.trim();
   const password = $("loginPassword").value;
 
@@ -554,61 +662,163 @@ async function loginAdmin() {
     return;
   }
 
-  const {error} = await supabase.auth.signInWithPassword({email,password});
+  clearMessage("loginMessage");
+  setButtonLoading("loginButton", true, "Signing in...");
 
-  if (error) {
-    showMessage("loginMessage", error.message, "error");
-    return;
+  try {
+    const {error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await verifyAdmin();
+
+  } catch(error) {
+    console.error("Admin login error:", error);
+    showMessage("loginMessage", error.message || "Login failed.", "error");
+
+    try {
+      await db.auth.signOut();
+    } catch(signOutError) {
+      console.error(signOutError);
+    }
+
+  } finally {
+    setButtonLoading("loginButton", false);
   }
-
-  await verifyAdmin();
 }
 
 async function verifyAdmin() {
-  const {data: userResult, error: userError} = await supabase.auth.getUser();
+  if (!db || !db.auth) return false;
 
-  if (userError || !userResult.user) {
-    showMessage("loginMessage", "Please sign in again.", "error");
-    return;
+  if (verificationInProgress) return false;
+  verificationInProgress = true;
+
+  try {
+    const {
+      data: userResult,
+      error: userError
+    } = await db.auth.getUser();
+
+    if (userError || !userResult || !userResult.user) {
+      throw new Error("Your session is invalid. Please sign in again.");
+    }
+
+    const {data, error} = await db.rpc("foundation_is_admin");
+
+    if (error) {
+      console.error("Admin verification RPC error:", error);
+      throw new Error(
+        "Could not verify administrator permissions: " + error.message
+      );
+    }
+
+    if (data !== true) {
+      await db.auth.signOut();
+      adminVerified = false;
+
+      $("app").style.display = "none";
+      $("adminControls").style.display = "none";
+      $("loginScreen").style.display = "block";
+
+      showMessage(
+        "loginMessage",
+        "Access denied. This account is not registered as a Foundation administrator.",
+        "error"
+      );
+
+      return false;
+    }
+
+    adminVerified = true;
+
+    $("adminEmail").textContent = userResult.user.email || "";
+    $("adminControls").style.display = "block";
+    $("loginScreen").style.display = "none";
+    $("app").style.display = "block";
+
+    clearMessage("loginMessage");
+
+    await loadDashboard();
+
+    return true;
+
+  } catch(error) {
+    console.error("Admin verification failed:", error);
+
+    adminVerified = false;
+    $("app").style.display = "none";
+    $("adminControls").style.display = "none";
+    $("loginScreen").style.display = "block";
+
+    showMessage("loginMessage", error.message, "error");
+
+    return false;
+
+  } finally {
+    verificationInProgress = false;
   }
-
-  const {data, error} = await supabase.rpc("foundation_is_admin");
-
-  if (error || data !== true) {
-    await supabase.auth.signOut();
-    showMessage("loginMessage", "Access denied. This account is not registered as a Foundation administrator.", "error");
-    return;
-  }
-
-  adminVerified = true;
-  $("adminEmail").textContent = userResult.user.email;
-  $("loginScreen").style.display = "none";
-  $("app").style.display = "block";
-
-  await loadDashboard();
 }
 
 async function restoreAdminSession() {
-  const {data} = await supabase.auth.getSession();
+  if (!db || !db.auth) return;
 
-  if (data.session) {
-    await verifyAdmin();
+  try {
+    const {data, error} = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data && data.session) {
+      await verifyAdmin();
+    }
+  } catch(error) {
+    console.error("Session restoration error:", error);
+    adminVerified = false;
   }
 }
 
 async function logoutAdmin() {
-  await supabase.auth.signOut();
+  if (!db || !db.auth) return;
+
+  try {
+    await db.auth.signOut();
+  } catch(error) {
+    console.error("Logout error:", error);
+    alert("Could not complete logout: " + error.message);
+  }
+
   adminVerified = false;
+
   $("app").style.display = "none";
+  $("adminControls").style.display = "none";
   $("loginScreen").style.display = "block";
   $("loginPassword").value = "";
+
+  showMessage("loginMessage", "You have been logged out.", "success");
 }
 
-async function rpc(name, params={}) {
-  if (!adminVerified) throw new Error("Administrator session is not verified.");
+/* --------------------------------------------------
+   AUTHENTICATED RPC HELPER
+-------------------------------------------------- */
 
-  const {data,error} = await supabase.rpc(name,params);
-  if (error) throw error;
+async function rpc(name, params={}) {
+  if (!adminVerified) {
+    throw new Error("Administrator session is not verified. Please sign in again.");
+  }
+
+  if (!db || typeof db.rpc !== "function") {
+    throw new Error("Supabase connection is unavailable.");
+  }
+
+  const {data, error} = await db.rpc(name, params);
+
+  if (error) {
+    console.error("RPC error:", name, error);
+    throw error;
+  }
+
   return data;
 }
 
@@ -618,41 +828,86 @@ function asRows(data) {
   return data ? [data] : [];
 }
 
-// DASHBOARD
+function firstRow(data) {
+  if (Array.isArray(data)) return data[0] || {};
+  return data || {};
+}
+
+/* --------------------------------------------------
+   DASHBOARD
+-------------------------------------------------- */
 
 async function loadDashboard() {
   try {
+    $("dashboardStats").innerHTML =
+      '<div class="stat">Loading statistics...</div>';
+
     const [stats, finance] = await Promise.all([
       rpc("foundation_admin_dashboard_stats"),
       rpc("foundation_admin_financial_summary")
     ]);
 
-    const s = Array.isArray(stats) ? (stats[0] || {}) : (stats || {});
+    const s = firstRow(stats);
 
     $("dashboardStats").innerHTML = `
-      <div class="stat">Registered Students<strong>${esc(s.total_students ?? s.students ?? "—")}</strong></div>
-      <div class="stat">Active Students<strong>${esc(s.active_students ?? "—")}</strong></div>
-      <div class="stat">Support Needs<strong>${esc(s.total_needs ?? s.needs ?? "—")}</strong></div>
-      <div class="stat">Total Pledges<strong>${esc(s.total_pledges ?? s.pledges ?? "—")}</strong></div>
-      <div class="stat">Premium Students<strong>${esc(s.premium_students ?? "—")}</strong></div>
+      <div class="stat">
+        Registered Students
+        <strong>${esc(s.total_students ?? s.students ?? "—")}</strong>
+      </div>
+
+      <div class="stat">
+        Active Students
+        <strong>${esc(s.active_students ?? "—")}</strong>
+      </div>
+
+      <div class="stat">
+        Support Needs
+        <strong>${esc(s.total_needs ?? s.needs ?? "—")}</strong>
+      </div>
+
+      <div class="stat">
+        Total Pledges
+        <strong>${esc(s.total_pledges ?? s.pledges ?? "—")}</strong>
+      </div>
+
+      <div class="stat">
+        Premium Students
+        <strong>${esc(s.premium_students ?? "—")}</strong>
+      </div>
     `;
 
     renderFinancialSummary(finance);
-  } catch(e) {
+
+  } catch(error) {
+    console.error("Dashboard error:", error);
+
     $("dashboardStats").innerHTML =
-      `<div class="notice error">${esc(e.message)}</div>`;
-    $("financialSummary").textContent = "Could not load financial summary.";
+      `<div class="notice error">${esc(error.message)}</div>`;
+
+    $("financialSummary").innerHTML =
+      `<div class="notice error">${esc(error.message)}</div>`;
   }
 }
 
 function renderFinancialSummary(data) {
-  const f = Array.isArray(data) ? (data[0] || {}) : (data || {});
+  const f = firstRow(data);
 
   $("financialSummary").innerHTML = `
     <div class="grid">
-      <div class="stat">Total Pledged<strong>${kes(f.total_pledged)}</strong></div>
-      <div class="stat">Total Received<strong>${kes(f.total_received)}</strong></div>
-      <div class="stat">Outstanding<strong>${kes(f.total_outstanding)}</strong></div>
+      <div class="stat">
+        Total Pledged
+        <strong>${kes(f.total_pledged)}</strong>
+      </div>
+
+      <div class="stat">
+        Total Received
+        <strong>${kes(f.total_received)}</strong>
+      </div>
+
+      <div class="stat">
+        Outstanding
+        <strong>${kes(f.total_outstanding)}</strong>
+      </div>
     </div>
   `;
 }
@@ -661,23 +916,36 @@ async function loadFinancialSummary() {
   try {
     const data = await rpc("foundation_admin_financial_summary");
     renderFinancialSummary(data);
-  } catch(e) {
-    showMessage("financialSummary", e.message, "error");
+  } catch(error) {
+    showMessage("financialSummary", error.message, "error");
   }
 }
 
-// STUDENTS
+/* --------------------------------------------------
+   STUDENT MANAGEMENT
+-------------------------------------------------- */
 
 async function loadStudents() {
   try {
+    $("studentsTable").innerHTML =
+      '<tr><td colspan="6">Loading students...</td></tr>';
+
     const search = $("studentSearch").value.trim();
-    const data = await rpc("foundation_admin_students", {p_search: search});
+
+    const data = await rpc("foundation_admin_students", {
+      p_search: search || null
+    });
+
     studentsCache = asRows(data);
+
     renderStudents();
     populateStudentSelects();
-  } catch(e) {
+
+  } catch(error) {
+    console.error("Student loading error:", error);
+
     $("studentsTable").innerHTML =
-      `<tr><td colspan="6">${esc(e.message)}</td></tr>`;
+      `<tr><td colspan="6">${esc(error.message)}</td></tr>`;
   }
 }
 
@@ -688,11 +956,16 @@ function renderStudents() {
         <td><strong>${esc(s.full_name)}</strong></td>
         <td>${esc(s.student_code)}</td>
         <td>${esc(s.email)}</td>
-        <td><span class="badge ${s.account_status === "active" ? "good" : "bad"}">${esc(s.account_status)}</span></td>
+        <td>
+          <span class="badge ${s.account_status === "active" ? "good" : "bad"}">
+            ${esc(s.account_status)}
+          </span>
+        </td>
         <td>${dateText(s.created_at)}</td>
         <td>
-          <button class="small-btn ${s.account_status === "active" ? "danger" : "primary"}"
-            onclick="changeStudentStatus('${s.id}','${s.account_status === "active" ? "suspended" : "active"}')">
+          <button
+            class="small-btn ${s.account_status === "active" ? "danger" : "primary"}"
+            onclick="changeStudentStatus('${esc(s.id)}','${s.account_status === "active" ? "suspended" : "active"}')">
             ${s.account_status === "active" ? "Suspend" : "Activate"}
           </button>
         </td>
@@ -701,49 +974,67 @@ function renderStudents() {
     : '<tr><td colspan="6">No students found.</td></tr>';
 }
 
-async function changeStudentStatus(id,status) {
+async function changeStudentStatus(id, status) {
   const action = status === "suspended" ? "suspend" : "activate";
-  if (!confirm(`Are you sure you want to ${action} this student account?`)) return;
+
+  if (!confirm(`Are you sure you want to ${action} this student account?`)) {
+    return;
+  }
 
   try {
     await rpc("foundation_admin_set_student_status", {
-      p_student_id:id,
-      p_status:status
+      p_student_id: id,
+      p_status: status
     });
+
     await loadStudents();
-    alert("Student account updated.");
-  } catch(e) {
-    alert(e.message);
+    alert("Student account updated successfully.");
+
+  } catch(error) {
+    alert(error.message);
   }
 }
 
 function populateStudentSelects() {
   const options = '<option value="">Select student</option>' +
-    studentsCache.map(s =>
-      `<option value="${esc(s.id)}">${esc(s.full_name)} — ${esc(s.student_code)}</option>`
-    ).join("");
+    studentsCache.map(s => `
+      <option value="${esc(s.id)}">
+        ${esc(s.full_name)} — ${esc(s.student_code)}
+      </option>
+    `).join("");
 
   $("needStudent").innerHTML = options;
   $("premiumStudent").innerHTML = options;
 }
 
-// SUPPORT NEEDS
+/* --------------------------------------------------
+   SUPPORT NEEDS
+-------------------------------------------------- */
 
 async function loadNeeds() {
   try {
-    // Admin student list is used to identify students.
-    // This RPC returns needs through the admin management function
-    // only if your SQL version exposes it.
+    $("needsTable").innerHTML =
+      '<tr><td colspan="6">Loading support needs...</td></tr>';
+
     const data = await rpc("foundation_admin_needs");
+
     needsCache = asRows(data);
     renderNeeds();
-  } catch(e) {
-    $("needsTable").innerHTML =
-      `<tr><td colspan="6">
-        ${esc(e.message)}
-        <br><small>If foundation_admin_needs does not exist in your SQL,
-        tell me and we will add the matching admin listing function.</small>
-      </td></tr>`;
+
+  } catch(error) {
+    console.error("Support needs error:", error);
+
+    $("needsTable").innerHTML = `
+      <tr>
+        <td colspan="6">
+          ${esc(error.message)}
+          <br>
+          <small>
+            The database must have the foundation_admin_needs RPC function.
+          </small>
+        </td>
+      </tr>
+    `;
   }
 }
 
@@ -752,17 +1043,33 @@ function renderNeeds() {
     ? needsCache.map(n => `
       <tr>
         <td>${esc(n.student_name || n.full_name || n.student_id)}</td>
-        <td><strong>${esc(n.item_name)}</strong><br><small>${esc(n.description || "")}</small></td>
+
+        <td>
+          <strong>${esc(n.item_name)}</strong>
+          <br>
+          <small>${esc(n.description || "")}</small>
+        </td>
+
         <td>${kes(n.expected_amount)}</td>
         <td>${esc(n.visibility)}</td>
         <td>${esc(n.funding_status)}</td>
+
         <td>
           <div class="actions">
-            <button class="small-btn neutral" onclick="editNeed('${n.id}')">Edit</button>
-            <button class="small-btn neutral" onclick="toggleNeedVisibility('${n.id}','${n.visibility === "active" ? "hidden" : "active"}')">
+            <button class="small-btn neutral"
+              onclick="editNeed('${esc(n.id)}')">
+              Edit
+            </button>
+
+            <button class="small-btn neutral"
+              onclick="toggleNeedVisibility('${esc(n.id)}','${n.visibility === "active" ? "hidden" : "active"}')">
               ${n.visibility === "active" ? "Hide" : "Show"}
             </button>
-            <button class="small-btn danger" onclick="deleteNeed('${n.id}')">Delete</button>
+
+            <button class="small-btn danger"
+              onclick="deleteNeed('${esc(n.id)}')">
+              Delete
+            </button>
           </div>
         </td>
       </tr>
@@ -778,10 +1085,11 @@ function resetNeedForm() {
   $("needAmount").value = "";
   $("needDescription").value = "";
   $("needFormTitle").textContent = "Add a Student Support Need";
+  clearMessage("needMessage");
 }
 
 function editNeed(id) {
-  const n = needsCache.find(x => x.id === id);
+  const n = needsCache.find(x => String(x.id) === String(id));
   if (!n) return;
 
   $("editNeedId").value = n.id;
@@ -792,6 +1100,7 @@ function editNeed(id) {
   $("needDescription").value = n.description || "";
   $("needFormTitle").textContent = "Edit Support Need";
 
+  clearMessage("needMessage");
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -802,71 +1111,103 @@ async function saveNeed() {
   const amount = Number($("needAmount").value);
   const description = $("needDescription").value.trim();
 
-  if ((!editId && !studentId) || !name || !Number.isFinite(amount) || amount <= 0) {
-    showMessage("needMessage","Choose a student and enter a need and valid amount.","error");
+  if ((!editId && !studentId) || !name ||
+      !Number.isFinite(amount) || amount <= 0) {
+    showMessage(
+      "needMessage",
+      "Choose a student and enter a need and valid amount.",
+      "error"
+    );
     return;
   }
 
   try {
     if (editId) {
       await rpc("foundation_admin_edit_need", {
-        p_need_id:editId,
-        p_item_name:name,
-        p_description:description,
-        p_expected_amount:amount
+        p_need_id: editId,
+        p_item_name: name,
+        p_description: description,
+        p_expected_amount: amount
       });
     } else {
       await rpc("foundation_admin_add_need", {
-        p_student_id:studentId,
-        p_item_name:name,
-        p_description:description,
-        p_expected_amount:amount
+        p_student_id: studentId,
+        p_item_name: name,
+        p_description: description,
+        p_expected_amount: amount
       });
     }
 
-    showMessage("needMessage","Support need saved successfully.","success");
+    showMessage(
+      "needMessage",
+      "Support need saved successfully.",
+      "success"
+    );
+
     resetNeedForm();
     await loadNeeds();
-  } catch(e) {
-    showMessage("needMessage",e.message,"error");
+
+  } catch(error) {
+    showMessage("needMessage", error.message, "error");
   }
 }
 
-async function toggleNeedVisibility(id,visibility) {
+async function toggleNeedVisibility(id, visibility) {
   try {
     await rpc("foundation_admin_set_need_visibility", {
-      p_need_id:id,
-      p_visibility:visibility
+      p_need_id: id,
+      p_visibility: visibility
     });
+
     await loadNeeds();
-  } catch(e) {
-    alert(e.message);
+
+  } catch(error) {
+    alert(error.message);
   }
 }
 
 async function deleteNeed(id) {
-  if (!confirm("Delete this support need? Only eligible, unpledged needs can be deleted.")) return;
+  if (!confirm(
+    "Delete this support need? Only eligible, unpledged needs can be deleted."
+  )) return;
 
   try {
-    await rpc("foundation_admin_delete_need", {p_need_id:id});
+    await rpc("foundation_admin_delete_need", {
+      p_need_id: id
+    });
+
     await loadNeeds();
-  } catch(e) {
-    alert(e.message);
+
+  } catch(error) {
+    alert(error.message);
   }
 }
 
-// PLEDGES
+/* --------------------------------------------------
+   SPONSOR PLEDGES
+-------------------------------------------------- */
 
 async function loadPledges() {
   try {
+    $("pledgesTable").innerHTML =
+      '<tr><td colspan="8">Loading pledges...</td></tr>';
+
     const status = $("pledgeFilter").value || null;
-    const data = await rpc("foundation_admin_pledges", {p_status:status});
+
+    const data = await rpc("foundation_admin_pledges", {
+      p_status: status
+    });
+
     pledgesCache = asRows(data);
+
     renderPledges();
     populatePledgeSelect();
-  } catch(e) {
+
+  } catch(error) {
+    console.error("Pledges loading error:", error);
+
     $("pledgesTable").innerHTML =
-      `<tr><td colspan="8">${esc(e.message)}</td></tr>`;
+      `<tr><td colspan="8">${esc(error.message)}</td></tr>`;
   }
 }
 
@@ -874,61 +1215,80 @@ function renderPledges() {
   $("pledgesTable").innerHTML = pledgesCache.length
     ? pledgesCache.map(p => {
       const items = Array.isArray(p.items) ? p.items : [];
+
       const itemText = items.map(i =>
         `${esc(i.item_name || i.need_name || "Support item")} (${esc(i.student_name || "Student")})`
       ).join("<br>");
 
       return `
-      <tr>
-        <td>${esc(p.pledge_reference || p.id)}</td>
-        <td>${esc(p.sponsor_name)}</td>
-        <td>${itemText || "—"}</td>
-        <td>${kes(p.total_amount)}</td>
-        <td>${kes(p.total_received)}</td>
-        <td>${kes(p.outstanding_amount)}</td>
-        <td><span class="badge">${esc(p.status)}</span></td>
-        <td>
-          <select id="status-${esc(p.id)}">
-            ${["pledged","payment_pending","paid","completed","cancelled"].map(x =>
-              `<option value="${x}" ${p.status === x ? "selected" : ""}>${x}</option>`
-            ).join("")}
-          </select>
-          <button class="small-btn primary" onclick="updatePledgeStatus('${p.id}')">Save</button>
-        </td>
-      </tr>`;
+        <tr>
+          <td>${esc(p.pledge_reference || p.id)}</td>
+          <td>${esc(p.sponsor_name)}</td>
+          <td>${itemText || "—"}</td>
+          <td>${kes(p.total_amount)}</td>
+          <td>${kes(p.total_received)}</td>
+          <td>${kes(p.outstanding_amount)}</td>
+          <td><span class="badge">${esc(p.status)}</span></td>
+          <td>
+            <select id="status-${esc(p.id)}">
+              ${["pledged","payment_pending","paid","completed","cancelled"].map(x =>
+                `<option value="${x}" ${p.status === x ? "selected" : ""}>${x}</option>`
+              ).join("")}
+            </select>
+
+            <button class="small-btn primary"
+              onclick="updatePledgeStatus('${esc(p.id)}')">
+              Save
+            </button>
+          </td>
+        </tr>
+      `;
     }).join("")
     : '<tr><td colspan="8">No pledges found.</td></tr>';
 }
 
 function populatePledgeSelect() {
   const options = '<option value="">Select a pledge</option>' +
-    pledgesCache.filter(p => !["cancelled","paid","completed"].includes(p.status))
-    .map(p =>
-      `<option value="${esc(p.id)}">${esc(p.pledge_reference || p.id)} — ${esc(p.sponsor_name)} — ${kes(p.total_amount)}</option>`
-    ).join("");
+    pledgesCache
+      .filter(p => !["cancelled","paid","completed"].includes(p.status))
+      .map(p => `
+        <option value="${esc(p.id)}">
+          ${esc(p.pledge_reference || p.id)}
+          — ${esc(p.sponsor_name)}
+          — ${kes(p.total_amount)}
+        </option>
+      `).join("");
 
   $("paymentPledge").innerHTML = options;
 }
 
 async function updatePledgeStatus(id) {
-  const status = $("status-" + id).value;
+  const select = $("status-" + id);
+  if (!select) return;
+
+  const status = select.value;
 
   if (!confirm("Update this pledge status to " + status + "?")) return;
 
   try {
     await rpc("foundation_update_pledge_status", {
-      p_pledge_id:id,
-      p_status:status
+      p_pledge_id: id,
+      p_status: status
     });
+
     alert("Pledge status updated.");
+
     await loadPledges();
     await loadFinancialSummary();
-  } catch(e) {
-    alert(e.message);
+
+  } catch(error) {
+    alert(error.message);
   }
 }
 
-// PAYMENTS
+/* --------------------------------------------------
+   PAYMENTS
+-------------------------------------------------- */
 
 async function recordPayment() {
   const pledgeId = $("paymentPledge").value;
@@ -938,20 +1298,32 @@ async function recordPayment() {
   const notes = $("paymentNotes").value.trim();
 
   if (!pledgeId || !Number.isFinite(amount) || amount <= 0) {
-    showMessage("paymentMessage","Select a pledge and enter a valid amount.","error");
+    showMessage(
+      "paymentMessage",
+      "Select a pledge and enter a valid amount.",
+      "error"
+    );
     return;
   }
 
+  if (!confirm(
+    `Confirm that you have actually received KES ${amount.toLocaleString("en-KE")}?`
+  )) return;
+
   try {
     await rpc("foundation_record_payment", {
-      p_pledge_id:pledgeId,
-      p_amount_received:amount,
-      p_payment_method:method,
-      p_transaction_reference:reference || null,
-      p_notes:notes || null
+      p_pledge_id: pledgeId,
+      p_amount_received: amount,
+      p_payment_method: method,
+      p_transaction_reference: reference || null,
+      p_notes: notes || null
     });
 
-    showMessage("paymentMessage","Payment recorded successfully. Update the pledge status separately when appropriate.","success");
+    showMessage(
+      "paymentMessage",
+      "Payment recorded successfully.",
+      "success"
+    );
 
     $("paymentAmount").value = "";
     $("paymentReference").value = "";
@@ -960,13 +1332,17 @@ async function recordPayment() {
     await loadPayments();
     await loadPledges();
     await loadFinancialSummary();
-  } catch(e) {
-    showMessage("paymentMessage",e.message,"error");
+
+  } catch(error) {
+    showMessage("paymentMessage", error.message, "error");
   }
 }
 
 async function loadPayments() {
   try {
+    $("paymentsTable").innerHTML =
+      '<tr><td colspan="6">Loading payments...</td></tr>';
+
     const data = await rpc("foundation_admin_payments");
     const rows = asRows(data);
 
@@ -982,13 +1358,18 @@ async function loadPayments() {
         </tr>
       `).join("")
       : '<tr><td colspan="6">No payment records found.</td></tr>';
-  } catch(e) {
+
+  } catch(error) {
+    console.error("Payment loading error:", error);
+
     $("paymentsTable").innerHTML =
-      `<tr><td colspan="6">${esc(e.message)}</td></tr>`;
+      `<tr><td colspan="6">${esc(error.message)}</td></tr>`;
   }
 }
 
-// PREMIUM ACCESS
+/* --------------------------------------------------
+   ELIMU CONNECT PREMIUM ACCESS
+-------------------------------------------------- */
 
 async function savePremium(active) {
   const studentId = $("premiumStudent").value;
@@ -996,38 +1377,77 @@ async function savePremium(active) {
   const expiryValue = $("premiumExpiry").value;
 
   if (!studentId) {
-    showMessage("premiumMessage","Select a student.","error");
+    showMessage("premiumMessage", "Select a student.", "error");
     return;
   }
 
-  const startsAt = startValue ? new Date(startValue).toISOString() : new Date().toISOString();
-  const expiresAt = expiryValue ? new Date(expiryValue).toISOString() : null;
+  let startsAt;
+  let expiresAt;
 
-  if (active && (!expiresAt || new Date(expiresAt) <= new Date(startsAt))) {
-    showMessage("premiumMessage","Set an expiry date later than the start date.","error");
+  try {
+    startsAt = startValue
+      ? new Date(startValue).toISOString()
+      : new Date().toISOString();
+
+    expiresAt = expiryValue
+      ? new Date(expiryValue).toISOString()
+      : null;
+
+  } catch(error) {
+    showMessage(
+      "premiumMessage",
+      "Please enter valid start and expiry dates.",
+      "error"
+    );
     return;
   }
+
+  if (active && (
+    !expiresAt ||
+    new Date(expiresAt) <= new Date(startsAt)
+  )) {
+    showMessage(
+      "premiumMessage",
+      "Set an expiry date later than the start date.",
+      "error"
+    );
+    return;
+  }
+
+  const confirmation = active
+    ? "Activate or extend Premium access for this student?"
+    : "Deactivate Premium access for this student?";
+
+  if (!confirm(confirmation)) return;
 
   try {
     await rpc("foundation_set_premium", {
-      p_student_id:studentId,
-      p_is_active:active,
-      p_starts_at:startsAt,
-      p_expires_at:expiresAt
+      p_student_id: studentId,
+      p_is_active: active,
+      p_starts_at: startsAt,
+      p_expires_at: expiresAt
     });
 
-    showMessage("premiumMessage",active
-      ? "Premium access activated or extended."
-      : "Premium access deactivated.","success");
+    showMessage(
+      "premiumMessage",
+      active
+        ? "Premium access activated or extended."
+        : "Premium access deactivated.",
+      "success"
+    );
 
     await loadPremium();
-  } catch(e) {
-    showMessage("premiumMessage",e.message,"error");
+
+  } catch(error) {
+    showMessage("premiumMessage", error.message, "error");
   }
 }
 
 async function loadPremium() {
   try {
+    $("premiumTable").innerHTML =
+      '<tr><td colspan="6">Loading premium records...</td></tr>';
+
     const data = await rpc("foundation_admin_premium_students");
     const rows = asRows(data);
 
@@ -1036,28 +1456,50 @@ async function loadPremium() {
         <tr>
           <td>${esc(p.full_name)}</td>
           <td>${esc(p.student_code)}</td>
-          <td><span class="badge ${p.is_active ? "good" : "bad"}">${p.is_active ? "Active" : "Inactive"}</span></td>
+          <td>
+            <span class="badge ${p.is_active ? "good" : "bad"}">
+              ${p.is_active ? "Active" : "Inactive"}
+            </span>
+          </td>
           <td>${dateText(p.starts_at)}</td>
           <td>${dateText(p.expires_at)}</td>
-          <td>${p.working_confirmation === true ? "Working" : p.working_confirmation === false ? "Problem reported" : "Not confirmed"}</td>
+          <td>
+            ${p.working_confirmation === true
+              ? "Working"
+              : p.working_confirmation === false
+                ? "Problem reported"
+                : "Not confirmed"}
+          </td>
         </tr>
       `).join("")
       : '<tr><td colspan="6">No premium records found.</td></tr>';
-  } catch(e) {
+
+  } catch(error) {
+    console.error("Premium loading error:", error);
+
     $("premiumTable").innerHTML =
-      `<tr><td colspan="6">${esc(e.message)}</td></tr>`;
+      `<tr><td colspan="6">${esc(error.message)}</td></tr>`;
   }
 }
 
-supabase.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_OUT") {
-    adminVerified = false;
-    $("app").style.display = "none";
-    $("loginScreen").style.display = "block";
-  }
-});
+/* --------------------------------------------------
+   AUTH STATE LISTENER
+-------------------------------------------------- */
 
-restoreAdminSession();
+if (db && db.auth) {
+  db.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") {
+      adminVerified = false;
+
+      $("app").style.display = "none";
+      $("adminControls").style.display = "none";
+      $("loginScreen").style.display = "block";
+    }
+  });
+
+  restoreAdminSession();
+}
 </script>
+
 </body>
 </html>
