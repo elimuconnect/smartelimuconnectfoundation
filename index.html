@@ -772,11 +772,11 @@ async function submitPledge() {
   await loadSponsorNeeds();
 }
 
-supabase.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") {
-    document.getElementById("studentDashboard").classList.add("hidden");
-    document.getElementById("studentAuth").classList.remove("hidden");
-  }
+window.foundationClient.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+        document.getElementById("studentDashboard").classList.add("hidden");
+        document.getElementById("studentAuth").classList.remove("hidden");
+    }
 });
 
 restoreStudentSession();
