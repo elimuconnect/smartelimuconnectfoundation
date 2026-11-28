@@ -3,648 +3,1061 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Smart Elimu Foundation - Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundation Admin | Smart Elimu Connect</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f6fb;color:#18324b}
-header{background:#102a43;color:white;padding:22px;text-align:center}
-main{max-width:1150px;margin:25px auto;padding:0 14px}
-.card{background:white;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 4px 16px #1231}
-input,select,textarea{width:100%;padding:11px;border:1px solid #ccd6e0;border-radius:7px;font-size:14px;margin:5px 0 12px}
-textarea{min-height:70px}
-label{font-weight:bold}
-button{border:0;border-radius:7px;padding:10px 13px;background:#1464c5;color:white;font-weight:bold;cursor:pointer;margin:3px}
-button:disabled{opacity:.5}
-.secondary{background:#65758b}.danger{background:#b83232}.green{background:#07805e}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tabs button{background:#e5edf7;color:#102a43}
-.tabs button.active{background:#1464c5;color:white}
-.panel{display:none}.panel.active{display:block}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{background:#edf5ff;padding:15px;border-radius:9px}
-.stat strong{display:block;font-size:25px;color:#1464c5}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:700px}
-th,td{text-align:left;padding:10px;border-bottom:1px solid #e3eaf1;vertical-align:top}
-th{background:#f5f8fc}
-.small{font-size:12px;color:#718096}
-.message{padding:12px;background:#edf5fb;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
-.error{background:#fff0f0;color:#a32222}
-.success{background:#e5f7ed;color:#17663c}
-.actions{min-width:190px}
-.hidden{display:none}
-h2{margin-top:0}
+:root {
+  --navy:#123c69;
+  --blue:#087f8c;
+  --gold:#f2a900;
+  --bg:#f3f6fa;
+  --white:#fff;
+  --text:#263445;
+  --muted:#718096;
+  --border:#e0e7ef;
+  --green:#16834a;
+  --red:#c0392b;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:var(--bg);
+}
+button,input,select,textarea {font:inherit}
+button {
+  border:0;
+  border-radius:7px;
+  padding:10px 14px;
+  cursor:pointer;
+  font-weight:600;
+}
+button:disabled {opacity:.55;cursor:not-allowed}
+.primary {background:var(--blue);color:white}
+.gold {background:var(--gold);color:#172536}
+.danger {background:#c0392b;color:white}
+.neutral {background:#e9eef4;color:var(--text)}
+header {
+  background:var(--navy);
+  color:white;
+  padding:17px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+header small {display:block;color:#d6e6f5;font-size:12px}
+.layout {display:flex;min-height:calc(100vh - 70px)}
+aside {
+  width:230px;
+  background:#fff;
+  border-right:1px solid var(--border);
+  padding:18px 12px;
+  flex-shrink:0;
+}
+aside button {
+  display:block;
+  width:100%;
+  text-align:left;
+  margin-bottom:7px;
+  background:transparent;
+  color:var(--text);
+}
+aside button.active,aside button:hover {
+  background:#eaf3f8;
+  color:var(--navy);
+}
+main {padding:25px;width:100%;min-width:0}
+.page {display:none}
+.page.active {display:block}
+h1 {font-size:25px;color:var(--navy);margin-top:0}
+h2 {font-size:19px;color:var(--navy)}
+.muted {color:var(--muted);font-size:13px}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:15px;
+  margin:18px 0;
+}
+.stat,.panel {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:18px;
+  margin-bottom:17px;
+}
+.stat strong {
+  display:block;
+  font-size:26px;
+  color:var(--navy);
+  margin-top:7px;
+}
+.panel {overflow:hidden}
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:12px;
+}
+label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin:7px 0 5px;
+}
+input,select,textarea {
+  width:100%;
+  padding:11px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:white;
+}
+textarea {min-height:75px;resize:vertical}
+.actions {display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.table-wrap {overflow-x:auto}
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+  font-size:13px;
+}
+th,td {
+  text-align:left;
+  padding:12px 10px;
+  border-bottom:1px solid var(--border);
+  vertical-align:top;
+}
+th {background:#f5f8fb;color:var(--navy)}
+.badge {
+  display:inline-block;
+  padding:4px 8px;
+  border-radius:20px;
+  background:#edf1f5;
+  font-size:11px;
+  font-weight:bold;
+}
+.badge.good {background:#e5f6eb;color:var(--green)}
+.badge.bad {background:#ffebe8;color:var(--red)}
+.notice {
+  padding:12px;
+  border-radius:8px;
+  background:#eaf3fa;
+  margin:12px 0;
+  font-size:14px;
+}
+.notice.error {background:#fff0ed;color:var(--red)}
+.notice.success {background:#e8f7ed;color:var(--green)}
+.hidden {display:none!important}
+.login-wrap {
+  max-width:420px;
+  margin:65px auto;
+  padding:25px;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+.login-wrap input {margin-bottom:12px}
+.toolbar {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:13px;
+}
+.toolbar input,.toolbar select {max-width:250px}
+.small-btn {padding:7px 9px;font-size:12px}
+#app {display:none}
+@media(max-width:760px) {
+  .layout {display:block}
+  aside {
+    width:100%;
+    display:flex;
+    overflow-x:auto;
+    border-right:0;
+    border-bottom:1px solid var(--border);
+    padding:9px;
+  }
+  aside button {
+    width:auto;
+    white-space:nowrap;
+    margin:0 5px 0 0;
+  }
+  main {padding:15px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>Smart Elimu Foundation</h1>
-<p>Administrator Dashboard</p>
+  <div>
+    <strong>SMART ELIMU FOUNDATION</strong>
+    <small>Administrator Control Centre · Smart Elimu Connect Limited</small>
+  </div>
+  <div>
+    <span id="adminEmail" style="font-size:13px"></span>
+    <button class="gold" onclick="logoutAdmin()">Logout</button>
+  </div>
 </header>
 
-<main>
-<section id="loginCard" class="card">
-<h2>Administrator Login</h2>
-<label>Email</label>
-<input id="adminEmail" type="email" placeholder="Administrator email">
-<label>Password</label>
-<input id="adminPassword" type="password" placeholder="Password">
-<button id="loginButton" onclick="adminLogin()">Login</button>
-<div id="loginMessage"></div>
+<!-- LOGIN -->
+<section id="loginScreen" class="login-wrap">
+  <h1>Administrator Login</h1>
+  <p class="muted">Sign in using your authorized Foundation administrator account.</p>
+
+  <label>Email Address</label>
+  <input id="loginEmail" type="email" autocomplete="username">
+
+  <label>Password</label>
+  <input id="loginPassword" type="password" autocomplete="current-password">
+
+  <button class="primary" style="width:100%" onclick="loginAdmin()">Sign In</button>
+  <div id="loginMessage"></div>
 </section>
 
-<section id="dashboard" class="hidden">
-<div class="card">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-<h2>Foundation Overview</h2>
-<button class="secondary" onclick="adminLogout()">Logout</button>
-</div>
-<div class="stats">
-<div class="stat">Registered students<strong id="statStudents">0</strong></div>
-<div class="stat">Active accounts<strong id="statActive">0</strong></div>
-<div class="stat">Premium access<strong id="statPremium">0</strong></div>
-<div class="stat">Total pledges<strong id="statPledges">0</strong></div>
-</div>
-<div id="adminMessage"></div>
-</div>
+<!-- ADMIN APPLICATION -->
+<div id="app">
+  <div class="layout">
 
-<div class="tabs">
-<button class="active" onclick="showTab('studentsTab',this)">Students</button>
-<button onclick="showTab('needsTab',this)">Support Needs</button>
-<button onclick="showTab('pledgesTab',this)">Donor Pledges</button>
-</div>
+    <aside>
+      <button class="active" data-page="dashboard" onclick="openPage('dashboard',this)">Dashboard</button>
+      <button data-page="students" onclick="openPage('students',this)">Students</button>
+      <button data-page="needs" onclick="openPage('needs',this)">Support Needs</button>
+      <button data-page="pledges" onclick="openPage('pledges',this)">Pledges</button>
+      <button data-page="payments" onclick="openPage('payments',this)">Payments</button>
+      <button data-page="premium" onclick="openPage('premium',this)">Premium Access</button>
+    </aside>
 
-<section id="studentsTab" class="panel active">
-<div class="card">
-<h2>Registered Students</h2>
-<input id="studentSearch" placeholder="Search name, email or student code" oninput="renderStudents()">
-<div class="table-wrap">
-<table>
-<thead><tr>
-<th>Student</th><th>Student code</th><th>Account</th><th>Premium</th><th>Confirmation</th><th>Actions</th>
-</tr></thead>
-<tbody id="studentsBody"></tbody>
-</table>
-</div>
-</div>
-</section>
+    <main>
 
-<section id="needsTab" class="panel">
-<div class="card">
-<h2>Add Support Need</h2>
-<label>Student</label>
-<select id="needStudent"></select>
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page active">
+        <h1>Foundation Overview</h1>
+        <p class="muted">Monitor students, educational needs, pledges and support received.</p>
 
-<label>Item name</label>
-<input id="needName" maxlength="150" placeholder="e.g. School fees, textbooks, uniform">
+        <div class="grid" id="dashboardStats">
+          <div class="stat">Loading statistics...</div>
+        </div>
 
-<label>Description</label>
-<textarea id="needDescription" placeholder="Explain what the student needs"></textarea>
+        <div class="panel">
+          <h2>Financial Summary</h2>
+          <div id="financialSummary">Loading financial summary...</div>
+          <button class="neutral" onclick="loadFinancialSummary()">Refresh Summary</button>
+        </div>
+      </section>
 
-<label>Expected amount (KSh)</label>
-<input id="needAmount" type="number" min="1" step="0.01" placeholder="Expected amount">
+      <!-- STUDENTS -->
+      <section id="page-students" class="page">
+        <h1>Student Management</h1>
+        <p class="muted">View registered students and control account status.</p>
 
-<button class="green" onclick="addNeed()">Add Support Item</button>
-<div id="needMessage"></div>
-</div>
+        <div class="toolbar">
+          <input id="studentSearch" placeholder="Search name, email or student code">
+          <button class="primary" onclick="loadStudents()">Search</button>
+          <button class="neutral" onclick="loadStudents()">Refresh</button>
+        </div>
 
-<div class="card">
-<h2>Existing Support Needs</h2>
-<div class="table-wrap">
-<table>
-<thead><tr>
-<th>Student</th><th>Support item</th><th>Expected amount</th><th>Availability</th><th>Actions</th>
-</tr></thead>
-<tbody id="needsBody"></tbody>
-</table>
-</div>
-</div>
-</section>
+        <div class="panel table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Student Code</th>
+                <th>Email</th>
+                <th>Account</th>
+                <th>Registered</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTable">
+              <tr><td colspan="6">Loading students...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-<section id="pledgesTab" class="panel">
-<div class="card">
-<h2>Donor Pledges</h2>
-<div class="table-wrap">
-<table>
-<thead><tr>
-<th>Reference</th><th>Donor</th><th>Total</th><th>Date</th><th>Status</th>
-</tr></thead>
-<tbody id="pledgesBody"></tbody>
-</table>
-</div>
-</div>
+      <!-- NEEDS -->
+      <section id="page-needs" class="page">
+        <h1>Educational Support Needs</h1>
+        <p class="muted">Create and manage items that sponsors can support.</p>
 
-<div class="card">
-<h2>Pledged Items</h2>
-<div class="table-wrap">
-<table>
-<thead><tr>
-<th>Pledge reference</th><th>Student</th><th>Item</th><th>Amount</th>
-</tr></thead>
-<tbody id="pledgeItemsBody"></tbody>
-</table>
+        <div class="panel">
+          <h2 id="needFormTitle">Add a Student Support Need</h2>
+          <input type="hidden" id="editNeedId">
+
+          <div class="form-grid">
+            <div>
+              <label>Student</label>
+              <select id="needStudent">
+                <option value="">Select student</option>
+              </select>
+            </div>
+            <div>
+              <label>Item / Need</label>
+              <input id="needName" placeholder="e.g. School fees">
+            </div>
+            <div>
+              <label>Expected Amount (KES)</label>
+              <input id="needAmount" type="number" min="1" step="0.01">
+            </div>
+          </div>
+
+          <label>Description</label>
+          <textarea id="needDescription" placeholder="Explain the student's educational need"></textarea>
+
+          <div class="actions">
+            <button class="primary" onclick="saveNeed()">Save Support Need</button>
+            <button class="neutral" onclick="resetNeedForm()">Clear Form</button>
+          </div>
+          <div id="needMessage"></div>
+        </div>
+
+        <div class="panel">
+          <h2>All Support Needs</h2>
+          <div class="toolbar">
+            <button class="neutral" onclick="loadNeeds()">Refresh Needs</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Need</th>
+                  <th>Amount</th>
+                  <th>Visibility</th>
+                  <th>Funding</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="needsTable">
+                <tr><td colspan="6">Loading needs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLEDGES -->
+      <section id="page-pledges" class="page">
+        <h1>Sponsor Pledges</h1>
+        <p class="muted">A pledge is not a payment. Record actual funds separately under Payments.</p>
+
+        <div class="toolbar">
+          <select id="pledgeFilter">
+            <option value="">All statuses</option>
+            <option value="pledged">Pledged</option>
+            <option value="payment_pending">Payment Pending</option>
+            <option value="paid">Paid</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button class="primary" onclick="loadPledges()">Apply Filter</button>
+          <button class="neutral" onclick="loadPledges()">Refresh</button>
+        </div>
+
+        <div class="panel table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Sponsor</th>
+                <th>Items</th>
+                <th>Pledged</th>
+                <th>Received</th>
+                <th>Outstanding</th>
+                <th>Status</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody id="pledgesTable">
+              <tr><td colspan="8">Loading pledges...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PAYMENTS -->
+      <section id="page-payments" class="page">
+        <h1>Payment Management</h1>
+        <p class="muted">Record money actually received against a sponsor pledge.</p>
+
+        <div class="panel">
+          <h2>Record a Payment</h2>
+
+          <label>Pledge</label>
+          <select id="paymentPledge">
+            <option value="">Select a pledge</option>
+          </select>
+
+          <div class="form-grid">
+            <div>
+              <label>Amount Received (KES)</label>
+              <input id="paymentAmount" type="number" min="0.01" step="0.01">
+            </div>
+            <div>
+              <label>Payment Method</label>
+              <select id="paymentMethod">
+                <option value="M-Pesa">M-Pesa</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cash">Cash</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label>Transaction Reference</label>
+              <input id="paymentReference" placeholder="M-Pesa code / bank reference">
+            </div>
+          </div>
+
+          <label>Notes</label>
+          <textarea id="paymentNotes" placeholder="Optional payment notes"></textarea>
+
+          <button class="primary" onclick="recordPayment()">Record Payment</button>
+          <div id="paymentMessage"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Payment History</h2>
+          <button class="neutral" onclick="loadPayments()">Refresh Payments</button>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Pledge</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Transaction Reference</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTable">
+                <tr><td colspan="6">Loading payments...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREMIUM -->
+      <section id="page-premium" class="page">
+        <h1>Elimu Connect Premium Access</h1>
+        <p class="muted">Grant, extend or deactivate Foundation premium access for students.</p>
+
+        <div class="panel">
+          <h2>Manage Premium Access</h2>
+
+          <label>Student</label>
+          <select id="premiumStudent">
+            <option value="">Select student</option>
+          </select>
+
+          <div class="form-grid">
+            <div>
+              <label>Start Date and Time</label>
+              <input id="premiumStart" type="datetime-local">
+            </div>
+            <div>
+              <label>Expiry Date and Time</label>
+              <input id="premiumExpiry" type="datetime-local">
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" onclick="savePremium(true)">Activate / Extend Premium</button>
+            <button class="danger" onclick="savePremium(false)">Deactivate Premium</button>
+          </div>
+          <div id="premiumMessage"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Student Premium Status</h2>
+          <button class="neutral" onclick="loadPremium()">Refresh</button>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Code</th>
+                  <th>Premium</th>
+                  <th>Start</th>
+                  <th>Expiry</th>
+                  <th>Student Confirmation</th>
+                </tr>
+              </thead>
+              <tbody id="premiumTable">
+                <tr><td colspan="6">Loading premium records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 </div>
-</div>
-</section>
-</section>
-</main>
 
 <script>
-const SUPABASE_URL = "https://hhtplinfcdwgahlhurhx.supabase.co";
-const SUPABASE_KEY = "sb_publishable_cOXipkG4wSKIkIHwkP04JA_KunvG7T5";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
 
-let students = [];
-let needs = [];
-let pledges = [];
-let pledgeItems = [];
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
 
-function esc(value) {
-    return String(value ?? "").replace(/[&<>"']/g, ch => ({
-        "&":"&amp;", "<":"&lt;", ">":"&gt;",
-        '"':"&quot;", "'":"&#39;"
-    }[ch]));
+const kes = value => new Intl.NumberFormat("en-KE", {
+  style:"currency", currency:"KES"
+}).format(Number(value || 0));
+
+const dateText = value => value
+  ? new Date(value).toLocaleString("en-KE")
+  : "—";
+
+function showMessage(id, text, type="notice") {
+  $(id).innerHTML = `<div class="notice ${type}">${esc(text)}</div>`;
 }
 
-function money(value) {
-    return "KSh " + Number(value).toLocaleString("en-KE", {
-        minimumFractionDigits:0,
-        maximumFractionDigits:2
-    });
+let studentsCache = [];
+let needsCache = [];
+let pledgesCache = [];
+let adminVerified = false;
+
+function openPage(name, button) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  $("page-" + name).classList.add("active");
+
+  document.querySelectorAll("aside button").forEach(b => b.classList.remove("active"));
+  if (button) button.classList.add("active");
+
+  const loaders = {
+    dashboard: loadDashboard,
+    students: loadStudents,
+    needs: async () => { await loadStudents(); await loadNeeds(); },
+    pledges: loadPledges,
+    payments: async () => { await loadPledges(); await loadPayments(); },
+    premium: async () => { await loadStudents(); await loadPremium(); }
+  };
+
+  if (loaders[name]) loaders[name]();
 }
 
-function showMessage(id, text, type="") {
-    const el = document.getElementById(id);
-    el.textContent = text;
-    el.className = "message " + type;
-}
+async function loginAdmin() {
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
 
-function showTab(id, button) {
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    document.getElementById(id).classList.add("active");
-    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
-}
+  if (!email || !password) {
+    showMessage("loginMessage", "Enter your email and password.", "error");
+    return;
+  }
 
-async function adminLogin() {
-    const email = document.getElementById("adminEmail").value.trim();
-    const password = document.getElementById("adminPassword").value;
-    const button = document.getElementById("loginButton");
+  const {error} = await supabase.auth.signInWithPassword({email,password});
 
-    button.disabled = true;
-    button.textContent = "Signing in...";
+  if (error) {
+    showMessage("loginMessage", error.message, "error");
+    return;
+  }
 
-    const { error } = await db.auth.signInWithPassword({ email, password });
-
-    button.disabled = false;
-    button.textContent = "Login";
-
-    if (error) return showMessage("loginMessage", error.message, "error");
-
-    await verifyAdmin();
+  await verifyAdmin();
 }
 
 async function verifyAdmin() {
-    const { data: sessionData } = await db.auth.getSession();
+  const {data: userResult, error: userError} = await supabase.auth.getUser();
 
-    if (!sessionData.session) {
-        showLogin();
-        return;
-    }
+  if (userError || !userResult.user) {
+    showMessage("loginMessage", "Please sign in again.", "error");
+    return;
+  }
 
-    const { data: userData } = await db.auth.getUser();
-    const user = userData.user;
+  const {data, error} = await supabase.rpc("foundation_is_admin");
 
-    if (!user) {
-        showLogin();
-        return;
-    }
+  if (error || data !== true) {
+    await supabase.auth.signOut();
+    showMessage("loginMessage", "Access denied. This account is not registered as a Foundation administrator.", "error");
+    return;
+  }
 
-    const { data: admin, error } = await db
-        .from("foundation_admins")
-        .select("user_id")
-        .eq("user_id", user.id)
-        .maybeSingle();
+  adminVerified = true;
+  $("adminEmail").textContent = userResult.user.email;
+  $("loginScreen").style.display = "none";
+  $("app").style.display = "block";
 
-    if (error || !admin) {
-        await db.auth.signOut();
-        showMessage(
-            "loginMessage",
-            "This account is not registered as a Foundation administrator.",
-            "error"
-        );
-        showLogin();
-        return;
-    }
-
-    document.getElementById("loginCard").classList.add("hidden");
-    document.getElementById("dashboard").classList.remove("hidden");
-
-    await refreshAll();
+  await loadDashboard();
 }
 
-function showLogin() {
-    document.getElementById("loginCard").classList.remove("hidden");
-    document.getElementById("dashboard").classList.add("hidden");
+async function restoreAdminSession() {
+  const {data} = await supabase.auth.getSession();
+
+  if (data.session) {
+    await verifyAdmin();
+  }
 }
 
-async function adminLogout() {
-    await db.auth.signOut();
-    showLogin();
+async function logoutAdmin() {
+  await supabase.auth.signOut();
+  adminVerified = false;
+  $("app").style.display = "none";
+  $("loginScreen").style.display = "block";
+  $("loginPassword").value = "";
 }
 
-async function refreshAll() {
-    await Promise.all([
-        loadStudents(),
-        loadNeeds(),
-        loadPledges()
+async function rpc(name, params={}) {
+  if (!adminVerified) throw new Error("Administrator session is not verified.");
+
+  const {data,error} = await supabase.rpc(name,params);
+  if (error) throw error;
+  return data;
+}
+
+function asRows(data) {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.rows)) return data.rows;
+  return data ? [data] : [];
+}
+
+// DASHBOARD
+
+async function loadDashboard() {
+  try {
+    const [stats, finance] = await Promise.all([
+      rpc("foundation_admin_dashboard_stats"),
+      rpc("foundation_admin_financial_summary")
     ]);
-    updateStats();
+
+    const s = Array.isArray(stats) ? (stats[0] || {}) : (stats || {});
+
+    $("dashboardStats").innerHTML = `
+      <div class="stat">Registered Students<strong>${esc(s.total_students ?? s.students ?? "—")}</strong></div>
+      <div class="stat">Active Students<strong>${esc(s.active_students ?? "—")}</strong></div>
+      <div class="stat">Support Needs<strong>${esc(s.total_needs ?? s.needs ?? "—")}</strong></div>
+      <div class="stat">Total Pledges<strong>${esc(s.total_pledges ?? s.pledges ?? "—")}</strong></div>
+      <div class="stat">Premium Students<strong>${esc(s.premium_students ?? "—")}</strong></div>
+    `;
+
+    renderFinancialSummary(finance);
+  } catch(e) {
+    $("dashboardStats").innerHTML =
+      `<div class="notice error">${esc(e.message)}</div>`;
+    $("financialSummary").textContent = "Could not load financial summary.";
+  }
 }
+
+function renderFinancialSummary(data) {
+  const f = Array.isArray(data) ? (data[0] || {}) : (data || {});
+
+  $("financialSummary").innerHTML = `
+    <div class="grid">
+      <div class="stat">Total Pledged<strong>${kes(f.total_pledged)}</strong></div>
+      <div class="stat">Total Received<strong>${kes(f.total_received)}</strong></div>
+      <div class="stat">Outstanding<strong>${kes(f.total_outstanding)}</strong></div>
+    </div>
+  `;
+}
+
+async function loadFinancialSummary() {
+  try {
+    const data = await rpc("foundation_admin_financial_summary");
+    renderFinancialSummary(data);
+  } catch(e) {
+    showMessage("financialSummary", e.message, "error");
+  }
+}
+
+// STUDENTS
 
 async function loadStudents() {
-    const { data, error } = await db
-        .from("foundation_students")
-        .select("*")
-        .order("created_at", { ascending:false });
-
-    if (error) {
-        showMessage("adminMessage", error.message, "error");
-        return;
-    }
-
-    students = data || [];
+  try {
+    const search = $("studentSearch").value.trim();
+    const data = await rpc("foundation_admin_students", {p_search: search});
+    studentsCache = asRows(data);
     renderStudents();
-    fillStudentSelect();
+    populateStudentSelects();
+  } catch(e) {
+    $("studentsTable").innerHTML =
+      `<tr><td colspan="6">${esc(e.message)}</td></tr>`;
+  }
 }
 
 function renderStudents() {
-    const search = document.getElementById("studentSearch").value.toLowerCase();
-    const body = document.getElementById("studentsBody");
-    body.replaceChildren();
+  $("studentsTable").innerHTML = studentsCache.length
+    ? studentsCache.map(s => `
+      <tr>
+        <td><strong>${esc(s.full_name)}</strong></td>
+        <td>${esc(s.student_code)}</td>
+        <td>${esc(s.email)}</td>
+        <td><span class="badge ${s.account_status === "active" ? "good" : "bad"}">${esc(s.account_status)}</span></td>
+        <td>${dateText(s.created_at)}</td>
+        <td>
+          <button class="small-btn ${s.account_status === "active" ? "danger" : "primary"}"
+            onclick="changeStudentStatus('${s.id}','${s.account_status === "active" ? "suspended" : "active"}')">
+            ${s.account_status === "active" ? "Suspend" : "Activate"}
+          </button>
+        </td>
+      </tr>
+    `).join("")
+    : '<tr><td colspan="6">No students found.</td></tr>';
+}
 
-    const filtered = students.filter(s =>
-        [s.student_name, s.email, s.student_code]
-        .some(v => String(v || "").toLowerCase().includes(search))
-    );
+async function changeStudentStatus(id,status) {
+  const action = status === "suspended" ? "suspend" : "activate";
+  if (!confirm(`Are you sure you want to ${action} this student account?`)) return;
 
-    filtered.forEach(s => {
-        const row = document.createElement("tr");
-
-        const premiumActive = s.premium_enabled &&
-            (!s.premium_until || new Date(s.premium_until) > new Date());
-
-        row.innerHTML = `
-            <td><b>${esc(s.student_name)}</b><br>
-                <span class="small">${esc(s.email)}</span></td>
-            <td>${esc(s.student_code)}</td>
-            <td>${esc(s.account_status)}</td>
-            <td>${premiumActive ? "Active" : "Inactive"}
-                ${s.premium_until ? "<br><span class='small'>Until " +
-                    esc(new Date(s.premium_until).toLocaleDateString()) +
-                    "</span>" : ""}</td>
-            <td>${esc(s.student_confirmation || "Not confirmed")}</td>
-            <td class="actions">
-                <button onclick="togglePremium('${s.id}')">Premium</button>
-                <button class="secondary" onclick="toggleAccount('${s.id}')">
-                    ${s.account_status === "active" ? "Suspend" : "Restore"}
-                </button>
-                <button class="danger" onclick="deleteStudent('${s.id}')">Delete</button>
-            </td>`;
-        body.appendChild(row);
+  try {
+    await rpc("foundation_admin_set_student_status", {
+      p_student_id:id,
+      p_status:status
     });
-
-    if (!filtered.length) {
-        body.innerHTML = "<tr><td colspan='6'>No matching students found.</td></tr>";
-    }
-}
-
-function fillStudentSelect() {
-    const select = document.getElementById("needStudent");
-    select.replaceChildren();
-
-    students.filter(s => s.account_status === "active").forEach(s => {
-        const option = document.createElement("option");
-        option.value = s.id;
-        option.textContent = s.student_name + " (" + s.student_code + ")";
-        select.appendChild(option);
-    });
-}
-
-async function togglePremium(id) {
-    const student = students.find(s => s.id === id);
-    if (!student) return;
-
-    const currentlyActive = student.premium_enabled &&
-        (!student.premium_until || new Date(student.premium_until) > new Date());
-
-    if (currentlyActive) {
-        if (!confirm("Deactivate premium access for " + student.student_name + "?")) return;
-
-        const { error } = await db.from("foundation_students")
-            .update({ premium_enabled:false, premium_until:null })
-            .eq("id", id);
-
-        if (error) return showMessage("adminMessage", error.message, "error");
-    } else {
-        const expiry = prompt(
-            "Enter premium expiry date as YYYY-MM-DD. Leave blank for no expiry:",
-            ""
-        );
-
-        if (expiry === null) return;
-
-        let until = null;
-
-        if (expiry.trim()) {
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry.trim()) ||
-                Number.isNaN(Date.parse(expiry.trim() + "T23:59:59Z"))) {
-                return alert("Enter the date in YYYY-MM-DD format.");
-            }
-            until = new Date(expiry.trim() + "T23:59:59Z").toISOString();
-        }
-
-        const { error } = await db.from("foundation_students")
-            .update({ premium_enabled:true, premium_until:until })
-            .eq("id", id);
-
-        if (error) return showMessage("adminMessage", error.message, "error");
-    }
-
     await loadStudents();
-    updateStats();
+    alert("Student account updated.");
+  } catch(e) {
+    alert(e.message);
+  }
 }
 
-async function toggleAccount(id) {
-    const student = students.find(s => s.id === id);
-    if (!student) return;
+function populateStudentSelects() {
+  const options = '<option value="">Select student</option>' +
+    studentsCache.map(s =>
+      `<option value="${esc(s.id)}">${esc(s.full_name)} — ${esc(s.student_code)}</option>`
+    ).join("");
 
-    const next = student.account_status === "active" ? "suspended" : "active";
-
-    if (!confirm(next === "suspended"
-        ? "Suspend this student's account?"
-        : "Restore this student's account?")) return;
-
-    const { error } = await db.from("foundation_students")
-        .update({ account_status:next })
-        .eq("id", id);
-
-    if (error) return showMessage("adminMessage", error.message, "error");
-
-    await loadStudents();
-    await loadNeeds();
-    updateStats();
-}
-
-async function deleteStudent(id) {
-    const student = students.find(s => s.id === id);
-    if (!student) return;
-
-    const confirmation = prompt(
-        "This permanently deletes the student's Auth account and profile. Type DELETE to continue:"
-    );
-
-    if (confirmation !== "DELETE") return;
-
-    const { data, error } = await db.functions.invoke(
-        "delete-foundation-student",
-        { body: { student_id:id } }
-    );
-
-    if (error) return showMessage("adminMessage", error.message, "error");
-    if (!data || !data.success) {
-        return showMessage("adminMessage", data?.message || "Deletion failed.", "error");
-    }
-
-    showMessage("adminMessage", "Student account deleted.", "success");
-    await refreshAll();
+  $("needStudent").innerHTML = options;
+  $("premiumStudent").innerHTML = options;
 }
 
 // SUPPORT NEEDS
-async function addNeed() {
-    const student_id = document.getElementById("needStudent").value;
-    const item_name = document.getElementById("needName").value.trim();
-    const description = document.getElementById("needDescription").value.trim();
-    const expected_amount = Number(document.getElementById("needAmount").value);
-
-    if (!student_id || !item_name || !Number.isFinite(expected_amount) || expected_amount <= 0) {
-        return showMessage("needMessage", "Select a student, enter an item and enter a valid amount.", "error");
-    }
-
-    const { error } = await db.from("foundation_needs").insert({
-        student_id,
-        item_name,
-        description,
-        expected_amount,
-        currency:"KES",
-        is_available:true
-    });
-
-    if (error) return showMessage("needMessage", error.message, "error");
-
-    document.getElementById("needName").value = "";
-    document.getElementById("needDescription").value = "";
-    document.getElementById("needAmount").value = "";
-
-    showMessage("needMessage", "Support item added successfully.", "success");
-    await loadNeeds();
-}
 
 async function loadNeeds() {
-    const { data, error } = await db.from("foundation_needs")
-        .select("*")
-        .order("created_at", { ascending:false });
-
-    if (error) {
-        showMessage("adminMessage", error.message, "error");
-        return;
-    }
-
-    needs = data || [];
+  try {
+    // Admin student list is used to identify students.
+    // This RPC returns needs through the admin management function
+    // only if your SQL version exposes it.
+    const data = await rpc("foundation_admin_needs");
+    needsCache = asRows(data);
     renderNeeds();
+  } catch(e) {
+    $("needsTable").innerHTML =
+      `<tr><td colspan="6">
+        ${esc(e.message)}
+        <br><small>If foundation_admin_needs does not exist in your SQL,
+        tell me and we will add the matching admin listing function.</small>
+      </td></tr>`;
+  }
 }
 
 function renderNeeds() {
-    const body = document.getElementById("needsBody");
-    body.replaceChildren();
+  $("needsTable").innerHTML = needsCache.length
+    ? needsCache.map(n => `
+      <tr>
+        <td>${esc(n.student_name || n.full_name || n.student_id)}</td>
+        <td><strong>${esc(n.item_name)}</strong><br><small>${esc(n.description || "")}</small></td>
+        <td>${kes(n.expected_amount)}</td>
+        <td>${esc(n.visibility)}</td>
+        <td>${esc(n.funding_status)}</td>
+        <td>
+          <div class="actions">
+            <button class="small-btn neutral" onclick="editNeed('${n.id}')">Edit</button>
+            <button class="small-btn neutral" onclick="toggleNeedVisibility('${n.id}','${n.visibility === "active" ? "hidden" : "active"}')">
+              ${n.visibility === "active" ? "Hide" : "Show"}
+            </button>
+            <button class="small-btn danger" onclick="deleteNeed('${n.id}')">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join("")
+    : '<tr><td colspan="6">No support needs found.</td></tr>';
+}
 
-    needs.forEach(n => {
-        const student = students.find(s => s.id === n.student_id);
-        const row = document.createElement("tr");
+function resetNeedForm() {
+  $("editNeedId").value = "";
+  $("needStudent").disabled = false;
+  $("needStudent").value = "";
+  $("needName").value = "";
+  $("needAmount").value = "";
+  $("needDescription").value = "";
+  $("needFormTitle").textContent = "Add a Student Support Need";
+}
 
-        row.innerHTML = `
-            <td>${esc(student?.student_name || "Deleted student")}</td>
-            <td><b>${esc(n.item_name)}</b><br>
-                <span class="small">${esc(n.description || "")}</span></td>
-            <td>${money(n.expected_amount)}</td>
-            <td>${n.is_available ? "Available" : "Hidden"}</td>
-            <td>
-                <button onclick="editNeed('${n.id}')">Edit</button>
-                <button class="secondary" onclick="toggleNeed('${n.id}')">
-                    ${n.is_available ? "Hide" : "Show"}
-                </button>
-                <button class="danger" onclick="deleteNeed('${n.id}')">Delete</button>
-            </td>`;
-        body.appendChild(row);
+function editNeed(id) {
+  const n = needsCache.find(x => x.id === id);
+  if (!n) return;
+
+  $("editNeedId").value = n.id;
+  $("needStudent").value = n.student_id;
+  $("needStudent").disabled = true;
+  $("needName").value = n.item_name || "";
+  $("needAmount").value = n.expected_amount || "";
+  $("needDescription").value = n.description || "";
+  $("needFormTitle").textContent = "Edit Support Need";
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function saveNeed() {
+  const editId = $("editNeedId").value;
+  const studentId = $("needStudent").value;
+  const name = $("needName").value.trim();
+  const amount = Number($("needAmount").value);
+  const description = $("needDescription").value.trim();
+
+  if ((!editId && !studentId) || !name || !Number.isFinite(amount) || amount <= 0) {
+    showMessage("needMessage","Choose a student and enter a need and valid amount.","error");
+    return;
+  }
+
+  try {
+    if (editId) {
+      await rpc("foundation_admin_edit_need", {
+        p_need_id:editId,
+        p_item_name:name,
+        p_description:description,
+        p_expected_amount:amount
+      });
+    } else {
+      await rpc("foundation_admin_add_need", {
+        p_student_id:studentId,
+        p_item_name:name,
+        p_description:description,
+        p_expected_amount:amount
+      });
+    }
+
+    showMessage("needMessage","Support need saved successfully.","success");
+    resetNeedForm();
+    await loadNeeds();
+  } catch(e) {
+    showMessage("needMessage",e.message,"error");
+  }
+}
+
+async function toggleNeedVisibility(id,visibility) {
+  try {
+    await rpc("foundation_admin_set_need_visibility", {
+      p_need_id:id,
+      p_visibility:visibility
     });
-
-    if (!needs.length) {
-        body.innerHTML = "<tr><td colspan='5'>No support needs have been added.</td></tr>";
-    }
-}
-
-async function editNeed(id) {
-    const n = needs.find(x => x.id === id);
-    if (!n) return;
-
-    const name = prompt("Support item name:", n.item_name);
-    if (name === null) return;
-
-    const description = prompt("Description:", n.description || "");
-    if (description === null) return;
-
-    const amount = prompt("Expected amount in KSh:", n.expected_amount);
-    if (amount === null) return;
-
-    const expected_amount = Number(amount);
-
-    if (!name.trim() || !Number.isFinite(expected_amount) || expected_amount <= 0) {
-        return alert("Enter a valid item name and amount.");
-    }
-
-    const { error } = await db.from("foundation_needs")
-        .update({
-            item_name:name.trim(),
-            description:description.trim(),
-            expected_amount
-        })
-        .eq("id", id);
-
-    if (error) return showMessage("adminMessage", error.message, "error");
     await loadNeeds();
-}
-
-async function toggleNeed(id) {
-    const n = needs.find(x => x.id === id);
-    if (!n) return;
-
-    const { error } = await db.from("foundation_needs")
-        .update({ is_available:!n.is_available })
-        .eq("id", id);
-
-    if (error) return showMessage("adminMessage", error.message, "error");
-    await loadNeeds();
+  } catch(e) {
+    alert(e.message);
+  }
 }
 
 async function deleteNeed(id) {
-    if (!confirm("Delete this support item? Existing pledge records will be preserved.")) return;
+  if (!confirm("Delete this support need? Only eligible, unpledged needs can be deleted.")) return;
 
-    const { error } = await db.from("foundation_needs").delete().eq("id", id);
-
-    if (error) return showMessage("adminMessage", error.message, "error");
+  try {
+    await rpc("foundation_admin_delete_need", {p_need_id:id});
     await loadNeeds();
+  } catch(e) {
+    alert(e.message);
+  }
 }
 
 // PLEDGES
+
 async function loadPledges() {
-    const [pledgeResult, itemResult] = await Promise.all([
-        db.from("foundation_pledges").select("*").order("created_at", { ascending:false }),
-        db.from("foundation_pledge_items").select("*").order("created_at", { ascending:false })
-    ]);
-
-    if (pledgeResult.error) {
-        showMessage("adminMessage", pledgeResult.error.message, "error");
-        return;
-    }
-    if (itemResult.error) {
-        showMessage("adminMessage", itemResult.error.message, "error");
-        return;
-    }
-
-    pledges = pledgeResult.data || [];
-    pledgeItems = itemResult.data || [];
+  try {
+    const status = $("pledgeFilter").value || null;
+    const data = await rpc("foundation_admin_pledges", {p_status:status});
+    pledgesCache = asRows(data);
     renderPledges();
+    populatePledgeSelect();
+  } catch(e) {
+    $("pledgesTable").innerHTML =
+      `<tr><td colspan="8">${esc(e.message)}</td></tr>`;
+  }
 }
 
 function renderPledges() {
-    const body = document.getElementById("pledgesBody");
-    body.replaceChildren();
+  $("pledgesTable").innerHTML = pledgesCache.length
+    ? pledgesCache.map(p => {
+      const items = Array.isArray(p.items) ? p.items : [];
+      const itemText = items.map(i =>
+        `${esc(i.item_name || i.need_name || "Support item")} (${esc(i.student_name || "Student")})`
+      ).join("<br>");
 
-    pledges.forEach(p => {
-        const row = document.createElement("tr");
-        row.innerHTML = `
-            <td>${esc(p.id)}</td>
-            <td>${esc(p.donor_name || "Anonymous")}</td>
-            <td>${money(p.total_amount)}</td>
-            <td>${esc(new Date(p.created_at).toLocaleString())}</td>
-            <td>
-                <select onchange="updatePledgeStatus('${p.id}',this.value)">
-                    ${["pledged","payment_pending","paid","completed","cancelled"].map(v =>
-                        `<option value="${v}" ${p.status===v?"selected":""}>${v.replace("_"," ")}</option>`
-                    ).join("")}
-                </select>
-            </td>`;
-        body.appendChild(row);
-    });
-
-    if (!pledges.length) {
-        body.innerHTML = "<tr><td colspan='5'>No pledges have been submitted.</td></tr>";
-    }
-
-    const itemsBody = document.getElementById("pledgeItemsBody");
-    itemsBody.replaceChildren();
-
-    pledgeItems.forEach(item => {
-        const row = document.createElement("tr");
-        row.innerHTML = `
-            <td>${esc(item.pledge_id)}</td>
-            <td>${esc(item.student_name)}</td>
-            <td>${esc(item.item_name)}</td>
-            <td>${money(item.amount)}</td>`;
-        itemsBody.appendChild(row);
-    });
-
-    if (!pledgeItems.length) {
-        itemsBody.innerHTML = "<tr><td colspan='4'>No pledged items yet.</td></tr>";
-    }
+      return `
+      <tr>
+        <td>${esc(p.pledge_reference || p.id)}</td>
+        <td>${esc(p.sponsor_name)}</td>
+        <td>${itemText || "—"}</td>
+        <td>${kes(p.total_amount)}</td>
+        <td>${kes(p.total_received)}</td>
+        <td>${kes(p.outstanding_amount)}</td>
+        <td><span class="badge">${esc(p.status)}</span></td>
+        <td>
+          <select id="status-${esc(p.id)}">
+            ${["pledged","payment_pending","paid","completed","cancelled"].map(x =>
+              `<option value="${x}" ${p.status === x ? "selected" : ""}>${x}</option>`
+            ).join("")}
+          </select>
+          <button class="small-btn primary" onclick="updatePledgeStatus('${p.id}')">Save</button>
+        </td>
+      </tr>`;
+    }).join("")
+    : '<tr><td colspan="8">No pledges found.</td></tr>';
 }
 
-async function updatePledgeStatus(id, status) {
-    const { error } = await db.from("foundation_pledges")
-        .update({ status })
-        .eq("id", id);
+function populatePledgeSelect() {
+  const options = '<option value="">Select a pledge</option>' +
+    pledgesCache.filter(p => !["cancelled","paid","completed"].includes(p.status))
+    .map(p =>
+      `<option value="${esc(p.id)}">${esc(p.pledge_reference || p.id)} — ${esc(p.sponsor_name)} — ${kes(p.total_amount)}</option>`
+    ).join("");
 
-    if (error) {
-        showMessage("adminMessage", error.message, "error");
-        await loadPledges();
-        return;
-    }
+  $("paymentPledge").innerHTML = options;
+}
 
-    showMessage("adminMessage", "Pledge status updated.", "success");
+async function updatePledgeStatus(id) {
+  const status = $("status-" + id).value;
+
+  if (!confirm("Update this pledge status to " + status + "?")) return;
+
+  try {
+    await rpc("foundation_update_pledge_status", {
+      p_pledge_id:id,
+      p_status:status
+    });
+    alert("Pledge status updated.");
     await loadPledges();
-    updateStats();
+    await loadFinancialSummary();
+  } catch(e) {
+    alert(e.message);
+  }
 }
 
-function updateStats() {
-    document.getElementById("statStudents").textContent = students.length;
-    document.getElementById("statActive").textContent =
-        students.filter(s => s.account_status === "active").length;
-    document.getElementById("statPremium").textContent =
-        students.filter(s => s.premium_enabled &&
-            (!s.premium_until || new Date(s.premium_until) > new Date())).length;
-    document.getElementById("statPledges").textContent = pledges.length;
+// PAYMENTS
+
+async function recordPayment() {
+  const pledgeId = $("paymentPledge").value;
+  const amount = Number($("paymentAmount").value);
+  const method = $("paymentMethod").value;
+  const reference = $("paymentReference").value.trim();
+  const notes = $("paymentNotes").value.trim();
+
+  if (!pledgeId || !Number.isFinite(amount) || amount <= 0) {
+    showMessage("paymentMessage","Select a pledge and enter a valid amount.","error");
+    return;
+  }
+
+  try {
+    await rpc("foundation_record_payment", {
+      p_pledge_id:pledgeId,
+      p_amount_received:amount,
+      p_payment_method:method,
+      p_transaction_reference:reference || null,
+      p_notes:notes || null
+    });
+
+    showMessage("paymentMessage","Payment recorded successfully. Update the pledge status separately when appropriate.","success");
+
+    $("paymentAmount").value = "";
+    $("paymentReference").value = "";
+    $("paymentNotes").value = "";
+
+    await loadPayments();
+    await loadPledges();
+    await loadFinancialSummary();
+  } catch(e) {
+    showMessage("paymentMessage",e.message,"error");
+  }
 }
 
-// Check for an existing administrator session on page load.
-async function initialize() {
-    const { data } = await db.auth.getSession();
-    if (data.session) await verifyAdmin();
+async function loadPayments() {
+  try {
+    const data = await rpc("foundation_admin_payments");
+    const rows = asRows(data);
+
+    $("paymentsTable").innerHTML = rows.length
+      ? rows.map(p => `
+        <tr>
+          <td>${dateText(p.received_at)}</td>
+          <td>${esc(p.pledge_reference || p.pledge_id)}</td>
+          <td>${kes(p.amount_received)}</td>
+          <td>${esc(p.payment_method)}</td>
+          <td>${esc(p.transaction_reference || "—")}</td>
+          <td>${esc(p.notes || "—")}</td>
+        </tr>
+      `).join("")
+      : '<tr><td colspan="6">No payment records found.</td></tr>';
+  } catch(e) {
+    $("paymentsTable").innerHTML =
+      `<tr><td colspan="6">${esc(e.message)}</td></tr>`;
+  }
 }
 
-initialize();
+// PREMIUM ACCESS
+
+async function savePremium(active) {
+  const studentId = $("premiumStudent").value;
+  const startValue = $("premiumStart").value;
+  const expiryValue = $("premiumExpiry").value;
+
+  if (!studentId) {
+    showMessage("premiumMessage","Select a student.","error");
+    return;
+  }
+
+  const startsAt = startValue ? new Date(startValue).toISOString() : new Date().toISOString();
+  const expiresAt = expiryValue ? new Date(expiryValue).toISOString() : null;
+
+  if (active && (!expiresAt || new Date(expiresAt) <= new Date(startsAt))) {
+    showMessage("premiumMessage","Set an expiry date later than the start date.","error");
+    return;
+  }
+
+  try {
+    await rpc("foundation_set_premium", {
+      p_student_id:studentId,
+      p_is_active:active,
+      p_starts_at:startsAt,
+      p_expires_at:expiresAt
+    });
+
+    showMessage("premiumMessage",active
+      ? "Premium access activated or extended."
+      : "Premium access deactivated.","success");
+
+    await loadPremium();
+  } catch(e) {
+    showMessage("premiumMessage",e.message,"error");
+  }
+}
+
+async function loadPremium() {
+  try {
+    const data = await rpc("foundation_admin_premium_students");
+    const rows = asRows(data);
+
+    $("premiumTable").innerHTML = rows.length
+      ? rows.map(p => `
+        <tr>
+          <td>${esc(p.full_name)}</td>
+          <td>${esc(p.student_code)}</td>
+          <td><span class="badge ${p.is_active ? "good" : "bad"}">${p.is_active ? "Active" : "Inactive"}</span></td>
+          <td>${dateText(p.starts_at)}</td>
+          <td>${dateText(p.expires_at)}</td>
+          <td>${p.working_confirmation === true ? "Working" : p.working_confirmation === false ? "Problem reported" : "Not confirmed"}</td>
+        </tr>
+      `).join("")
+      : '<tr><td colspan="6">No premium records found.</td></tr>';
+  } catch(e) {
+    $("premiumTable").innerHTML =
+      `<tr><td colspan="6">${esc(e.message)}</td></tr>`;
+  }
+}
+
+supabase.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") {
+    adminVerified = false;
+    $("app").style.display = "none";
+    $("loginScreen").style.display = "block";
+  }
+});
+
+restoreAdminSession();
 </script>
 </body>
 </html>
