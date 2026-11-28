@@ -398,7 +398,7 @@ footer small { color: #d4e5f4; }
 </footer>
 
 <script>
-const supabase = window.foundationClient;
+window.foundationClient = window.foundationClient;
 
 if (!supabase) {
     throw new Error(
