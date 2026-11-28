@@ -125,13 +125,14 @@ button:disabled { opacity:.5;cursor:not-allowed; }
   gap:18px;
 }
 
-input,textarea {
+input,textarea,select {
   width:100%;
   padding:12px;
   margin:6px 0 15px;
   border:1px solid var(--border);
   border-radius:7px;
   font:inherit;
+  background:white;
 }
 
 textarea { min-height:110px;resize:vertical; }
@@ -161,6 +162,78 @@ label { font-size:13px;font-weight:bold;display:block; }
   background:white;
 }
 
+.catalogue-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(245px,1fr));
+  gap:14px;
+  margin-top:18px;
+}
+
+.catalogue-item {
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:16px;
+  background:white;
+  transition:border-color .2s, box-shadow .2s;
+}
+
+.catalogue-item.selected {
+  border:2px solid var(--secondary);
+  background:#f2fbfc;
+  box-shadow:0 3px 12px rgba(8,127,140,.08);
+}
+
+.catalogue-item-top {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+
+.catalogue-item-top input {
+  width:19px;
+  height:19px;
+  margin:4px 0 0;
+  flex-shrink:0;
+  accent-color:var(--secondary);
+}
+
+.catalogue-item-name {
+  font-weight:bold;
+  color:var(--primary);
+  font-size:16px;
+}
+
+.catalogue-description {
+  color:var(--muted);
+  font-size:13px;
+  margin:10px 0;
+  min-height:60px;
+}
+
+.catalogue-price {
+  color:var(--secondary);
+  font-weight:bold;
+  font-size:17px;
+}
+
+.quantity-area {
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--border);
+}
+
+.quantity-area input {
+  margin:5px 0;
+  max-width:120px;
+}
+
+.item-subtotal {
+  font-size:13px;
+  font-weight:bold;
+  color:var(--primary);
+  margin-top:5px;
+}
+
 .need-row {
   display:flex;
   gap:12px;
@@ -187,6 +260,7 @@ label { font-size:13px;font-weight:bold;display:block; }
   padding:18px;
   box-shadow:0 -3px 15px rgba(0,0,0,.08);
   z-index:5;
+  margin-top:20px;
 }
 
 .total-value {
@@ -207,7 +281,6 @@ label { font-size:13px;font-weight:bold;display:block; }
 
 .status-pending { background:#fff4d8;color:#805900; }
 .status-approved { background:#e9f7ee;color:var(--green); }
-.status-hidden { background:#f0f0f0;color:#555; }
 
 footer {
   background:var(--primary);
@@ -226,6 +299,7 @@ footer small { color:#d4e5f4; }
   .hero { padding:50px 5%; }
   .card { padding:17px; }
   .need-row { flex-wrap:wrap; }
+  .total-panel { padding:14px; }
 }
 </style>
 </head>
@@ -264,7 +338,7 @@ footer small { color:#d4e5f4; }
 
       <div class="card">
         <h3>For Students</h3>
-        <p>Register, submit your educational needs and track your support requests.</p>
+        <p>Register, select educational support from our catalogue and track your requests.</p>
         <button class="primary-btn" onclick="showSection('student')">Student Portal</button>
       </div>
 
@@ -347,52 +421,38 @@ footer small { color:#d4e5f4; }
       <div id="studentInfo"></div>
     </div>
 
-    <!-- NEW SUPPORT REQUEST FORM -->
+    <!-- CATALOGUE SUPPORT REQUEST FORM -->
 
     <div class="card" id="submitNeedCard">
 
-      <h3>Submit a Support Request</h3>
+      <h3>Choose Your Educational Support</h3>
 
       <p class="muted">
-        Tell us what educational support you need. Your request will be reviewed
-        by the Foundation before it becomes visible to sponsors.
+        Select the items or services you need from the official Foundation catalogue.
+        Prices are set by the Foundation. Your selections will be reviewed before
+        they are published to sponsors.
       </p>
 
-      <form id="needForm" onsubmit="submitStudentNeed(event)">
+      <div class="notice">
+        You can select several different items. For app access, choose only one
+        subscription plan. Tutoring is charged at KES 1,500 per hour.
+      </div>
 
-        <label>What support do you need?</label>
-        <input
-          id="needItemName"
-          maxlength="150"
-          placeholder="e.g. School fees, textbooks, uniform, school supplies"
-          required
-        >
+      <div id="catalogueMessage"></div>
+      <div id="catalogueItems">Loading support catalogue...</div>
 
-        <label>Explain why you need this support</label>
-        <textarea
-          id="needDescription"
-          maxlength="2000"
-          placeholder="Describe your educational need and how this support will help you."
-          required
-        ></textarea>
+      <div class="total-panel">
+        <div>Selected support items: <strong id="catalogueSelectedCount">0</strong></div>
+        <div class="total-value" id="catalogueTotal">KES 0.00</div>
+        <p class="muted" id="catalogueSummary">Select items above to calculate your total.</p>
 
-        <label>Estimated Amount (KES)</label>
-        <input
-          id="needAmount"
-          type="number"
-          min="1"
-          step="0.01"
-          placeholder="Enter amount required"
-          required
-        >
-
-        <button class="primary-btn" id="submitNeedButton" type="submit">
-          Submit Support Request
+        <button class="primary-btn" id="submitNeedButton"
+          onclick="submitStudentCatalogueRequests()" disabled>
+          Submit Selected Support
         </button>
 
         <div id="needSubmitMessage"></div>
-
-      </form>
+      </div>
 
     </div>
 
@@ -547,6 +607,10 @@ let selectedNeeds = new Map();
 let loadingNeeds = false;
 let currentStudentStatus = null;
 
+let supportCatalogue = [];
+let selectedCatalogue = new Map();
+let catalogueLoading = false;
+
 /* =====================================================
    5. STUDENT REGISTRATION
 ===================================================== */
@@ -669,6 +733,7 @@ async function logoutStudent() {
         if (error) throw error;
 
         currentStudentStatus = null;
+        selectedCatalogue.clear();
 
         document.getElementById("studentDashboard").classList.add("hidden");
         document.getElementById("studentAuth").classList.remove("hidden");
@@ -743,7 +808,10 @@ async function loadStudentDashboard() {
 
         renderStudentDashboard(data);
 
-        await loadStudentNeeds();
+        await Promise.all([
+            loadStudentNeeds(),
+            loadSupportCatalogue()
+        ]);
 
     } catch (error) {
         console.error("Dashboard loading error:", error);
@@ -794,12 +862,239 @@ function renderStudentDashboard(data) {
 }
 
 /* =====================================================
-   11. STUDENT SUBMITS A SUPPORT NEED
+   11. LOAD OFFICIAL SUPPORT CATALOGUE
 ===================================================== */
 
-async function submitStudentNeed(event) {
-    event.preventDefault();
+async function loadSupportCatalogue() {
+    if (catalogueLoading) return;
 
+    catalogueLoading = true;
+
+    const container = document.getElementById("catalogueItems");
+    container.textContent = "Loading support catalogue...";
+
+    try {
+        const { data, error } = await foundationClient
+            .from("foundation_catalogue")
+            .select("id,item_code,item_name,description,unit_price,unit_label,allow_quantity,selection_group,display_order")
+            .eq("active", true)
+            .order("display_order", { ascending: true });
+
+        if (error) throw error;
+
+        supportCatalogue = Array.isArray(data) ? data : [];
+
+        if (!supportCatalogue.length) {
+            container.innerHTML = `
+                <div class="notice">
+                    The support catalogue is currently empty. Please contact the Foundation administrator.
+                </div>
+            `;
+            return;
+        }
+
+        // Remove selections for items that have been deactivated.
+        const activeIds = new Set(supportCatalogue.map(item => item.id));
+
+        for (const id of selectedCatalogue.keys()) {
+            if (!activeIds.has(id)) selectedCatalogue.delete(id);
+        }
+
+        renderSupportCatalogue();
+
+    } catch (error) {
+        console.error("Catalogue loading error:", error);
+
+        container.innerHTML = `
+            <div class="notice error">
+                Unable to load the support catalogue:
+                ${escapeHTML(error.message || "Please try again.")}
+            </div>
+            <button class="primary-btn" onclick="loadSupportCatalogue()">Retry</button>
+        `;
+    } finally {
+        catalogueLoading = false;
+    }
+}
+
+/* =====================================================
+   12. RENDER CATALOGUE ITEMS
+===================================================== */
+
+function renderSupportCatalogue() {
+    const container = document.getElementById("catalogueItems");
+
+    container.innerHTML = `
+        <div class="catalogue-grid">
+            ${supportCatalogue.map(item => {
+                const selected = selectedCatalogue.has(item.id);
+                const quantity = selected
+                    ? selectedCatalogue.get(item.id)
+                    : 1;
+
+                const isAppPlan = item.selection_group === "APP_ACCESS";
+
+                return `
+                    <div class="catalogue-item ${selected ? "selected" : ""}"
+                         id="catalogue-card-${item.id}">
+
+                        <div class="catalogue-item-top">
+                            <input
+                                type="checkbox"
+                                id="catalogue-check-${item.id}"
+                                ${selected ? "checked" : ""}
+                                onchange="toggleCatalogueItem('${item.id}', this.checked)"
+                            >
+
+                            <div>
+                                <div class="catalogue-item-name">
+                                    ${escapeHTML(item.item_name)}
+                                </div>
+
+                                <div class="catalogue-price">
+                                    ${money(item.unit_price)}
+                                    <span class="muted">/ ${escapeHTML(item.unit_label)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="catalogue-description">
+                            ${escapeHTML(item.description)}
+                        </p>
+
+                        ${isAppPlan ? `
+                            <p class="muted">
+                                App access plans are mutually exclusive.
+                                Select only one subscription.
+                            </p>
+                        ` : ""}
+
+                        ${item.allow_quantity ? `
+                            <div class="quantity-area">
+                                <label for="quantity-${item.id}">
+                                    Number of ${escapeHTML(item.unit_label)}s
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="quantity-${item.id}"
+                                    min="1"
+                                    max="100"
+                                    step="1"
+                                    value="${quantity}"
+                                    ${selected ? "" : "disabled"}
+                                    onchange="changeCatalogueQuantity('${item.id}', this.value)"
+                                >
+
+                                <div class="item-subtotal" id="subtotal-${item.id}">
+                                    Subtotal: ${money(Number(item.unit_price) * quantity)}
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="item-subtotal">
+                                Total: ${money(item.unit_price)}
+                            </div>
+                        `}
+
+                    </div>
+                `;
+            }).join("")}
+        </div>
+    `;
+
+    updateCatalogueTotal();
+}
+
+/* =====================================================
+   13. SELECT OR DESELECT CATALOGUE ITEM
+===================================================== */
+
+function toggleCatalogueItem(id, checked) {
+    const item = supportCatalogue.find(entry => entry.id === id);
+
+    if (!item) return;
+
+    if (checked) {
+        // Only one app subscription can be selected at a time.
+        if (item.selection_group === "APP_ACCESS") {
+            supportCatalogue
+                .filter(other =>
+                    other.selection_group === "APP_ACCESS" &&
+                    other.id !== id
+                )
+                .forEach(other => selectedCatalogue.delete(other.id));
+        }
+
+        selectedCatalogue.set(id, 1);
+    } else {
+        selectedCatalogue.delete(id);
+    }
+
+    renderSupportCatalogue();
+}
+
+/* =====================================================
+   14. CHANGE QUANTITY - TUTORING
+===================================================== */
+
+function changeCatalogueQuantity(id, value) {
+    const item = supportCatalogue.find(entry => entry.id === id);
+
+    if (!item || !item.allow_quantity) return;
+
+    let quantity = Number.parseInt(value, 10);
+
+    if (!Number.isInteger(quantity) || quantity < 1) quantity = 1;
+    if (quantity > 100) quantity = 100;
+
+    if (!selectedCatalogue.has(id)) {
+        selectedCatalogue.set(id, quantity);
+    } else {
+        selectedCatalogue.set(id, quantity);
+    }
+
+    renderSupportCatalogue();
+}
+
+/* =====================================================
+   15. CALCULATE STUDENT TOTAL
+===================================================== */
+
+function updateCatalogueTotal() {
+    let total = 0;
+    let count = 0;
+    const summary = [];
+
+    selectedCatalogue.forEach((quantity, id) => {
+        const item = supportCatalogue.find(entry => entry.id === id);
+
+        if (!item) return;
+
+        const subtotal = Number(item.unit_price) * quantity;
+
+        total += subtotal;
+        count++;
+
+        summary.push(
+            `${item.item_name}: ${quantity > 1 ? quantity + " × " : ""}${money(subtotal)}`
+        );
+    });
+
+    document.getElementById("catalogueSelectedCount").textContent = count;
+    document.getElementById("catalogueTotal").textContent = money(total);
+
+    document.getElementById("catalogueSummary").textContent =
+        summary.length ? summary.join(" | ") : "Select items above to calculate your total.";
+
+    document.getElementById("submitNeedButton").disabled =
+        count === 0 || currentStudentStatus !== "active";
+}
+
+/* =====================================================
+   16. SUBMIT SELECTED CATALOGUE ITEMS
+===================================================== */
+
+async function submitStudentCatalogueRequests() {
     if (currentStudentStatus !== "active") {
         message(
             "needSubmitMessage",
@@ -809,64 +1104,61 @@ async function submitStudentNeed(event) {
         return;
     }
 
-    const itemName =
-        document.getElementById("needItemName").value.trim();
-
-    const description =
-        document.getElementById("needDescription").value.trim();
-
-    const amount =
-        Number(document.getElementById("needAmount").value);
-
-    if (!itemName || !description || !Number.isFinite(amount) || amount <= 0) {
-        message(
-            "needSubmitMessage",
-            "Please provide all details and an amount greater than zero.",
-            "error"
-        );
+    if (!selectedCatalogue.size) {
+        message("needSubmitMessage", "Please select at least one support item.", "error");
         return;
     }
 
+    const items = Array.from(selectedCatalogue.entries()).map(
+        ([catalogueId, quantity]) => ({
+            catalogue_item_id: catalogueId,
+            quantity: quantity
+        })
+    );
+
     const button = document.getElementById("submitNeedButton");
-    setButtonLoading(button, true, "Submit Support Request");
+    setButtonLoading(button, true, "Submit Selected Support");
 
     try {
         const { data, error } = await foundationClient.rpc(
-            "foundation_student_submit_need",
+            "foundation_student_submit_catalogue_requests",
             {
-                p_item_name: itemName,
-                p_description: description,
-                p_expected_amount: amount
+                p_items: items
             }
         );
 
         if (error) throw error;
 
-        document.getElementById("needForm").reset();
+        selectedCatalogue.clear();
+        renderSupportCatalogue();
+
+        const total = data?.total ?? 0;
+        const count = data?.item_count ?? items.length;
 
         message(
             "needSubmitMessage",
-            "Your support request has been submitted successfully. It is awaiting Foundation review. Reference: " + data,
+            `${count} support request(s) submitted successfully. Total requested: ${money(total)}. Your requests are awaiting Foundation review.`,
             "success"
         );
 
         await loadStudentNeeds();
 
     } catch (error) {
-        console.error("Support request submission error:", error);
+        console.error("Catalogue request submission error:", error);
 
         message(
             "needSubmitMessage",
-            error.message || "Unable to submit your request.",
+            error.message || "Unable to submit your support requests.",
             "error"
         );
     } finally {
-        setButtonLoading(button, false, "Submit Support Request");
+        setButtonLoading(button, false, "Submit Selected Support");
+        updateCatalogueTotal();
     }
 }
 
 /* =====================================================
-   12. LOAD STUDENT'S OWN SUPPORT NEEDS
+   17. LOAD STUDENT'S OWN SUPPORT NEEDS
 ===================================================== */
 
 async function loadStudentNeeds() {
@@ -886,7 +1178,7 @@ async function loadStudentNeeds() {
             container.innerHTML = `
                 <div class="notice">
                     You have not submitted any support requests yet.
-                    Use the form above to submit your first request.
+                    Select items from the catalogue above to submit your first request.
                 </div>
             `;
             return;
@@ -899,11 +1191,17 @@ async function loadStudentNeeds() {
                 ? "Published for sponsors"
                 : "Awaiting Foundation approval";
 
+            const quantityText = Number(n.quantity || 1) > 1
+                ? `<p class="muted">Quantity: ${escapeHTML(n.quantity)}</p>`
+                : "";
+
             return `
                 <div class="student-card">
                     <strong>${escapeHTML(n.item_name)}</strong>
 
                     <p>${escapeHTML(n.description || "")}</p>
+
+                    ${quantityText}
 
                     <p class="amount">${money(n.expected_amount)}</p>
 
@@ -937,7 +1235,7 @@ async function loadStudentNeeds() {
 }
 
 /* =====================================================
-   13. PREMIUM CONFIRMATION
+   18. PREMIUM CONFIRMATION
 ===================================================== */
 
 async function confirmPremium(working) {
@@ -959,7 +1257,7 @@ async function confirmPremium(working) {
 }
 
 /* =====================================================
-   14. SPONSOR PORTAL
+   19. SPONSOR PORTAL
 ===================================================== */
 
 async function loadSponsorNeeds() {
@@ -996,9 +1294,6 @@ async function loadSponsorNeeds() {
             updateTotal();
             return;
         }
-
-        // The sponsor RPC intentionally returns student codes,
-        // not student names or private contact details.
 
         const groups = {};
 
@@ -1047,7 +1342,7 @@ async function loadSponsorNeeds() {
             </div>
         `).join("");
 
-        // Keep the server-returned amounts as the source of truth.
+        // Refresh selected amounts from the current server response.
         available.forEach(n => {
             const id = String(n.id);
             if (selectedNeeds.has(id)) {
@@ -1074,15 +1369,13 @@ async function loadSponsorNeeds() {
 }
 
 /* =====================================================
-   15. SELECT OR DESELECT A SUPPORT NEED
+   20. SELECT OR DESELECT A SUPPORT NEED
 ===================================================== */
 
 function toggleNeed(id, checked) {
     id = String(id);
 
     if (checked) {
-        // The exact amount will be refreshed from the database
-        // whenever the sponsor list is loaded.
         const checkbox = document.querySelector(
             `input[data-need-id="${CSS.escape(id)}"]`
         );
@@ -1105,7 +1398,7 @@ function toggleNeed(id, checked) {
 }
 
 /* =====================================================
-   16. UPDATE SPONSOR TOTAL
+   21. UPDATE SPONSOR TOTAL
 ===================================================== */
 
 function updateTotal() {
@@ -1126,7 +1419,7 @@ function updateTotal() {
 }
 
 /* =====================================================
-   17. SUBMIT SPONSORSHIP PLEDGE
+   22. SUBMIT SPONSORSHIP PLEDGE
 ===================================================== */
 
 async function submitPledge() {
@@ -1187,7 +1480,7 @@ async function submitPledge() {
 }
 
 /* =====================================================
-   18. AUTHENTICATION LISTENER
+   23. AUTHENTICATION LISTENER
 ===================================================== */
 
 foundationClient.auth.onAuthStateChange((event, session) => {
@@ -1195,6 +1488,7 @@ foundationClient.auth.onAuthStateChange((event, session) => {
 
     if (event === "SIGNED_OUT") {
         currentStudentStatus = null;
+        selectedCatalogue.clear();
 
         document.getElementById("studentDashboard").classList.add("hidden");
         document.getElementById("studentAuth").classList.remove("hidden");
@@ -1202,7 +1496,7 @@ foundationClient.auth.onAuthStateChange((event, session) => {
 });
 
 /* =====================================================
-   19. INITIAL STARTUP
+   24. INITIAL STARTUP
 ===================================================== */
 
 restoreStudentSession();
