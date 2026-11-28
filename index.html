@@ -649,7 +649,7 @@ async function loadSponsorNeeds() {
           <div class="need-row">
             <input type="checkbox"
               ${selectedNeeds.has(n.need_id) ? "checked" : ""}
-              onchange="toggleNeed('${n.need_id}', this.checked)">
+             onchange="toggleNeed('${n.need_id}', this.checked, this)">
             <div class="need-details">
               <strong>${escapeHTML(n.item_name)}</strong>
               <p class="muted">${escapeHTML(n.description || "")}</p>
@@ -663,9 +663,8 @@ async function loadSponsorNeeds() {
   updateTotal();
 }
 
-function toggleNeed(id, checked) {
+function toggleNeed(id, checked, checkbox) {
   if (checked) {
-    const checkbox = event.target;
     const row = checkbox.closest(".need-row");
     const amountText = row.querySelector(".amount").textContent;
     const amount = Number(amountText.replace(/[^\d.]/g, ""));
