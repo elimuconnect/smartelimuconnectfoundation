@@ -398,7 +398,15 @@ footer small { color: #d4e5f4; }
 </footer>
 
 <script>
-const money = value =>
+const supabase = window.foundationClient;
+
+if (!supabase) {
+    throw new Error(
+        "Supabase client not initialized. Check supabase-config.js."
+    );
+}
+  
+  const money = value =>
   new Intl.NumberFormat("en-KE", {
     style: "currency",
     currency: "KES"
