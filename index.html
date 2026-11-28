@@ -6,13 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Smart Elimu Foundation | Education Support</title>
-
 <meta name="description" content="Smart Elimu Foundation connects students with sponsors to support their educational needs.">
 
-<!-- SUPABASE LIBRARY -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<!-- INITIALIZE SUPABASE BEFORE THE MAIN APPLICATION -->
 <script>
 (function () {
     if (!window.supabase || !window.supabase.createClient) {
@@ -20,11 +17,8 @@
         return;
     }
 
-    const SUPABASE_URL =
-        "https://hhtplinfcdwgahlhurhx.supabase.co";
-
-    const SUPABASE_ANON_KEY =
-        "sb_publishable_cOXipkG4wSKIkIHwkP04JA_KunvG7T5";
+    const SUPABASE_URL = "https://hhtplinfcdwgahlhurhx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_cOXipkG4wSKIkIHwkP04JA_KunvG7T5";
 
     if (!window.foundationClient) {
         window.foundationClient = window.supabase.createClient(
@@ -33,266 +27,205 @@
         );
     }
 
-    console.log("Smart Elimu Foundation Supabase initialized successfully.");
+    console.log("Smart Elimu Foundation Supabase initialized.");
 })();
 </script>
 
 <style>
 :root {
-  --primary: #123c69;
-  --secondary: #087f8c;
-  --accent: #f2a900;
-  --light: #f3f7fb;
-  --white: #ffffff;
-  --text: #263445;
-  --muted: #6b7b8d;
-  --border: #e0e8ef;
-  --green: #16834a;
-  --red: #c0392b;
+  --primary:#123c69;
+  --secondary:#087f8c;
+  --accent:#f2a900;
+  --light:#f3f7fb;
+  --white:#fff;
+  --text:#263445;
+  --muted:#6b7b8d;
+  --border:#e0e8ef;
+  --green:#16834a;
+  --red:#c0392b;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing:border-box; }
 
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  color: var(--text);
-  background: var(--light);
-  line-height: 1.6;
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:var(--light);
+  line-height:1.6;
 }
 
 header {
-  background: var(--primary);
-  color: white;
-  padding: 16px 6%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 15px;
+  background:var(--primary);
+  color:white;
+  padding:16px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:15px;
 }
 
-.brand {
-  font-size: 21px;
-  font-weight: bold;
-}
+.brand { font-size:21px;font-weight:bold; }
 
 .brand small {
-  display: block;
-  font-size: 11px;
-  font-weight: normal;
-  color: #d4e5f4;
+  display:block;
+  font-size:11px;
+  font-weight:normal;
+  color:#d4e5f4;
 }
 
-nav {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
+nav { display:flex;gap:10px;flex-wrap:wrap; }
 
 button {
-  border: none;
-  border-radius: 7px;
-  padding: 11px 17px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
+  border:none;
+  border-radius:7px;
+  padding:11px 17px;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:600;
 }
 
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-}
+button:disabled { opacity:.5;cursor:not-allowed; }
 
-.primary-btn {
-  background: var(--secondary);
-  color: white;
-}
-
-.gold-btn {
-  background: var(--accent);
-  color: #182536;
-}
-
-.outline-btn {
-  background: transparent;
-  color: white;
-  border: 1px solid white;
-}
+.primary-btn { background:var(--secondary);color:white; }
+.gold-btn { background:var(--accent);color:#182536; }
+.outline-btn { background:transparent;color:white;border:1px solid white; }
 
 .hero {
-  background: linear-gradient(120deg, #123c69, #087f8c);
-  color: white;
-  padding: 75px 7%;
-  text-align: center;
+  background:linear-gradient(120deg,#123c69,#087f8c);
+  color:white;
+  padding:75px 7%;
+  text-align:center;
 }
 
-.hero h1 {
-  font-size: clamp(30px, 5vw, 48px);
-  margin: 0 0 12px;
-}
-
-.hero p {
-  max-width: 680px;
-  margin: 0 auto 25px;
-  color: #e6f2f8;
-}
+.hero h1 { font-size:clamp(30px,5vw,48px);margin:0 0 12px; }
+.hero p { max-width:680px;margin:0 auto 25px;color:#e6f2f8; }
 
 .container {
-  width: 92%;
-  max-width: 1100px;
-  margin: 35px auto;
+  width:92%;
+  max-width:1100px;
+  margin:35px auto;
 }
 
-.section-title {
-  color: var(--primary);
-  margin-bottom: 8px;
-}
+.section-title { color:var(--primary);margin-bottom:8px; }
 
 .card {
-  background: white;
-  padding: 23px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  box-shadow: 0 3px 12px rgba(0,0,0,.035);
-  margin-bottom: 20px;
+  background:white;
+  padding:23px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  box-shadow:0 3px 12px rgba(0,0,0,.035);
+  margin-bottom:20px;
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 18px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
 }
 
-input, textarea {
-  width: 100%;
-  padding: 12px;
-  margin: 6px 0 15px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  font: inherit;
+input,textarea {
+  width:100%;
+  padding:12px;
+  margin:6px 0 15px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  font:inherit;
 }
 
-label {
-  font-size: 13px;
-  font-weight: bold;
-}
+textarea { min-height:110px;resize:vertical; }
 
-.hidden {
-  display: none !important;
-}
+label { font-size:13px;font-weight:bold;display:block; }
 
-.muted {
-  color: var(--muted);
-  font-size: 13px;
-}
+.hidden { display:none!important; }
+.muted { color:var(--muted);font-size:13px; }
 
 .notice {
-  padding: 13px;
-  border-radius: 8px;
-  margin: 12px 0;
-  background: #edf5fc;
-  color: var(--primary);
-  font-size: 14px;
+  padding:13px;
+  border-radius:8px;
+  margin:12px 0;
+  background:#edf5fc;
+  color:var(--primary);
+  font-size:14px;
 }
 
-.success {
-  background: #e9f7ee;
-  color: var(--green);
-}
-
-.error {
-  background: #fff0ed;
-  color: var(--red);
-}
+.success { background:#e9f7ee;color:var(--green); }
+.error { background:#fff0ed;color:var(--red); }
 
 .student-card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 17px;
-  margin: 15px 0;
-  background: white;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:17px;
+  margin:15px 0;
+  background:white;
 }
 
 .need-row {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 13px 0;
-  border-top: 1px solid var(--border);
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  padding:13px 0;
+  border-top:1px solid var(--border);
 }
 
-.need-row input {
-  width: 18px;
-  margin-top: 5px;
-}
-
-.need-details {
-  flex: 1;
-}
+.need-row input { width:18px;margin-top:5px; }
+.need-details { flex:1; }
 
 .amount {
-  color: var(--secondary);
-  font-weight: bold;
-  white-space: nowrap;
+  color:var(--secondary);
+  font-weight:bold;
+  white-space:nowrap;
 }
 
 .total-panel {
-  position: sticky;
-  bottom: 0;
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 18px;
-  box-shadow: 0 -3px 15px rgba(0,0,0,.08);
-  z-index: 5;
+  position:sticky;
+  bottom:0;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+  box-shadow:0 -3px 15px rgba(0,0,0,.08);
+  z-index:5;
 }
 
 .total-value {
-  font-size: 25px;
-  font-weight: bold;
-  color: var(--primary);
+  font-size:25px;
+  font-weight:bold;
+  color:var(--primary);
 }
+
+.status-label {
+  display:inline-block;
+  padding:4px 9px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+  background:#edf5fc;
+  color:var(--primary);
+}
+
+.status-pending { background:#fff4d8;color:#805900; }
+.status-approved { background:#e9f7ee;color:var(--green); }
+.status-hidden { background:#f0f0f0;color:#555; }
 
 footer {
-  background: var(--primary);
-  color: white;
-  text-align: center;
-  padding: 28px 15px;
-  margin-top: 50px;
+  background:var(--primary);
+  color:white;
+  text-align:center;
+  padding:28px 15px;
+  margin-top:50px;
 }
 
-footer small {
-  color: #d4e5f4;
-}
+footer small { color:#d4e5f4; }
 
 @media(max-width:600px) {
-  header {
-    justify-content: center;
-    text-align: center;
-  }
-
-  nav {
-    justify-content: center;
-  }
-
-  nav button {
-    padding: 9px 12px;
-  }
-
-  .hero {
-    padding: 50px 5%;
-  }
-
-  .card {
-    padding: 17px;
-  }
-
-  .need-row {
-    flex-wrap: wrap;
-  }
+  header { justify-content:center;text-align:center; }
+  nav { justify-content:center; }
+  nav button { padding:9px 12px; }
+  .hero { padding:50px 5%; }
+  .card { padding:17px; }
+  .need-row { flex-wrap:wrap; }
 }
 </style>
 </head>
@@ -306,78 +239,44 @@ footer small {
   </div>
 
   <nav>
-    <button class="outline-btn" onclick="showSection('home')">
-      Home
-    </button>
-
-    <button class="outline-btn" onclick="showSection('student')">
-      Student Portal
-    </button>
-
-    <button class="gold-btn" onclick="showSection('sponsor')">
-      Support a Student
-    </button>
+    <button class="outline-btn" onclick="showSection('home')">Home</button>
+    <button class="outline-btn" onclick="showSection('student')">Student Portal</button>
+    <button class="gold-btn" onclick="showSection('sponsor')">Support a Student</button>
   </nav>
 </header>
 
-<!-- HOME SECTION -->
+<!-- HOME -->
 
 <section id="home">
-
   <div class="hero">
     <h1>Every Student Deserves a Chance</h1>
-
     <p>
       We connect students with people who believe in education.
-      Identify a genuine learning need, support it and make a difference.
+      Identify a genuine learning need, request support and make a difference.
     </p>
 
-    <button class="gold-btn" onclick="showSection('sponsor')">
-      Support a Student
-    </button>
-
-    <button class="outline-btn" onclick="showSection('student')">
-      Student Registration
-    </button>
+    <button class="gold-btn" onclick="showSection('sponsor')">Support a Student</button>
+    <button class="outline-btn" onclick="showSection('student')">Student Portal</button>
   </div>
 
   <div class="container">
-
     <div class="grid">
 
       <div class="card">
         <h3>For Students</h3>
-
-        <p>
-          Register independently and let the Foundation help coordinate
-          your educational support.
-        </p>
-
-        <button class="primary-btn" onclick="showSection('student')">
-          Student Portal
-        </button>
+        <p>Register, submit your educational needs and track your support requests.</p>
+        <button class="primary-btn" onclick="showSection('student')">Student Portal</button>
       </div>
 
       <div class="card">
         <h3>For Sponsors</h3>
-
-        <p>
-          Choose specific educational needs and see exactly how much
-          you intend to contribute.
-        </p>
-
-        <button class="primary-btn" onclick="showSection('sponsor')">
-          View Student Needs
-        </button>
+        <p>Browse approved educational needs and choose the items you wish to support.</p>
+        <button class="primary-btn" onclick="showSection('sponsor')">View Student Needs</button>
       </div>
 
       <div class="card">
         <h3>Transparency</h3>
-
-        <p>
-          Track pledged support separately from actual payments
-          and completed assistance.
-        </p>
+        <p>Support requests are reviewed before being published for sponsors.</p>
       </div>
 
     </div>
@@ -389,123 +288,127 @@ footer small {
 <section id="student" class="container hidden">
 
   <h2 class="section-title">Student Portal</h2>
-
-  <p class="muted">
-    Register or access your Smart Elimu Foundation account.
-  </p>
+  <p class="muted">Register or access your Smart Elimu Foundation account.</p>
 
   <div id="studentAuth" class="grid">
 
-    <!-- REGISTRATION -->
-
     <div class="card">
-
       <h3>Create Student Account</h3>
 
       <label>Full Name</label>
-      <input
-        id="regName"
-        placeholder="Enter your full name"
-        maxlength="150"
-      >
+      <input id="regName" placeholder="Enter your full name" maxlength="150">
 
       <label>Email Address</label>
-      <input
-        id="regEmail"
-        type="email"
-        placeholder="Enter email"
-      >
+      <input id="regEmail" type="email" placeholder="Enter email">
 
       <label>Password</label>
-      <input
-        id="regPassword"
-        type="password"
-        placeholder="At least 8 characters"
-      >
+      <input id="regPassword" type="password" placeholder="At least 8 characters">
 
-      <button
-        class="primary-btn"
-        id="registerButton"
-        onclick="registerStudent()"
-      >
-        Register
-      </button>
-
+      <button class="primary-btn" id="registerButton" onclick="registerStudent()">Register</button>
       <div id="registerMessage"></div>
-
     </div>
 
-    <!-- LOGIN -->
-
     <div class="card">
-
       <h3>Student Login</h3>
 
       <label>Email Address</label>
-      <input
-        id="loginEmail"
-        type="email"
-        placeholder="Enter email"
-      >
+      <input id="loginEmail" type="email" placeholder="Enter email">
 
       <label>Password</label>
-      <input
-        id="loginPassword"
-        type="password"
-        placeholder="Enter password"
-      >
+      <input id="loginPassword" type="password" placeholder="Enter password">
 
-      <button
-        class="primary-btn"
-        id="loginButton"
-        onclick="loginStudent()"
-      >
-        Login
-      </button>
-
+      <button class="primary-btn" id="loginButton" onclick="loginStudent()">Login</button>
       <div id="loginMessage"></div>
 
       <p class="muted">
-        If you have forgotten your password, contact the Foundation
-        administrator for assistance.
+        If you have forgotten your password, contact the Foundation administrator.
       </p>
-
     </div>
 
   </div>
 
-  <!-- STUDENT DASHBOARD -->
+  <!-- DASHBOARD -->
 
   <div id="studentDashboard" class="hidden">
 
     <div class="card">
-
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-
         <div>
           <h3 id="welcomeName">Welcome</h3>
           <p class="muted">Your personal student dashboard</p>
         </div>
 
-        <button
-          class="outline-btn"
+        <button class="outline-btn"
           style="background:var(--primary)"
-          onclick="logoutStudent()"
-        >
-          Logout
-        </button>
-
+          onclick="logoutStudent()">Logout</button>
       </div>
 
       <div id="studentStatus"></div>
-
       <div id="studentInfo"></div>
+    </div>
+
+    <!-- NEW SUPPORT REQUEST FORM -->
+
+    <div class="card" id="submitNeedCard">
+
+      <h3>Submit a Support Request</h3>
+
+      <p class="muted">
+        Tell us what educational support you need. Your request will be reviewed
+        by the Foundation before it becomes visible to sponsors.
+      </p>
+
+      <form id="needForm" onsubmit="submitStudentNeed(event)">
+
+        <label>What support do you need?</label>
+        <input
+          id="needItemName"
+          maxlength="150"
+          placeholder="e.g. School fees, textbooks, uniform, school supplies"
+          required
+        >
+
+        <label>Explain why you need this support</label>
+        <textarea
+          id="needDescription"
+          maxlength="2000"
+          placeholder="Describe your educational need and how this support will help you."
+          required
+        ></textarea>
+
+        <label>Estimated Amount (KES)</label>
+        <input
+          id="needAmount"
+          type="number"
+          min="1"
+          step="0.01"
+          placeholder="Enter amount required"
+          required
+        >
+
+        <button class="primary-btn" id="submitNeedButton" type="submit">
+          Submit Support Request
+        </button>
+
+        <div id="needSubmitMessage"></div>
+
+      </form>
 
     </div>
 
+    <!-- STUDENT NEEDS -->
+
     <div class="card">
-      <h3>My Support Needs</h3>
-      <div id="myNeeds"></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+        <h3>My Support Requests</h3>
+        <button class="primary-btn" onclick="loadStudentNeeds()">Refresh</button>
+      </div>
+
+      <p class="muted">
+        Track your submitted requests and see whether they have been published.
+      </p>
+
+      <div id="myNeeds">Loading your support requests...</div>
     </div>
 
     <div class="card">
@@ -514,7 +417,6 @@ footer small {
     </div>
 
   </div>
-
 </section>
 
 <!-- SPONSOR PORTAL -->
@@ -524,7 +426,7 @@ footer small {
   <h2 class="section-title">Support a Student</h2>
 
   <p>
-    Browse educational needs and select one or more items.
+    Browse approved educational needs and select one or more items.
     You can support different students in one pledge.
   </p>
 
@@ -533,64 +435,32 @@ footer small {
   </div>
 
   <div id="sponsorMessage"></div>
-
-  <div id="sponsorNeeds">
-    Loading available educational needs...
-  </div>
+  <div id="sponsorNeeds">Loading available educational needs...</div>
 
   <div class="total-panel">
 
-    <div>
-      Selected items:
-      <strong id="selectedCount">0</strong>
-    </div>
-
-    <div class="total-value" id="selectedTotal">
-      KSh 0.00
-    </div>
+    <div>Selected items: <strong id="selectedCount">0</strong></div>
+    <div class="total-value" id="selectedTotal">KSh 0.00</div>
 
     <label>Your Name</label>
+    <input id="sponsorName" placeholder="Enter your name" maxlength="150">
 
-    <input
-      id="sponsorName"
-      placeholder="Enter your name"
-      maxlength="150"
-    >
-
-    <button
-      class="primary-btn"
-      id="pledgeButton"
-      onclick="submitPledge()"
-      disabled
-    >
+    <button class="primary-btn" id="pledgeButton" onclick="submitPledge()" disabled>
       Submit Sponsorship Pledge
     </button>
 
     <div id="pledgeMessage"></div>
-
   </div>
 
 </section>
 
-<!-- FOOTER -->
-
 <footer>
-
   <strong>SMART ELIMU FOUNDATION</strong>
-
   <br>
-
   <small>An initiative of Smart Elimu Connect Limited</small>
-
   <br><br>
-
-  <small>
-    Connecting educational needs with meaningful support.
-  </small>
-
+  <small>Connecting educational needs with meaningful support.</small>
 </footer>
-
-<!-- MAIN APPLICATION JAVASCRIPT -->
 
 <script>
 "use strict";
@@ -599,26 +469,15 @@ footer small {
    1. SUPABASE CLIENT
 ===================================================== */
 
-// Always use the single client initialized in the HEAD.
-
 const foundationClient = window.foundationClient;
 
 if (!foundationClient || !foundationClient.auth) {
-
-    console.error(
-        "Supabase client is unavailable. Check the CDN and configuration."
-    );
-
-    alert(
-        "Unable to connect to the Foundation database. Please refresh the page and check your internet connection."
-    );
-
+    alert("Unable to connect to the Foundation database. Refresh the page.");
     throw new Error("Foundation Supabase client unavailable.");
 }
 
-
 /* =====================================================
-   2. GENERAL HELPERS
+   2. HELPERS
 ===================================================== */
 
 const money = value =>
@@ -626,7 +485,6 @@ const money = value =>
         style: "currency",
         currency: "KES"
     }).format(Number(value || 0));
-
 
 const escapeHTML = value =>
     String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -637,511 +495,288 @@ const escapeHTML = value =>
         "'": "&#39;"
     })[char]);
 
-
 function message(id, text, type = "notice") {
-
     const element = document.getElementById(id);
-
     if (!element) return;
 
     element.innerHTML =
         `<div class="notice ${type}">${escapeHTML(text)}</div>`;
 }
 
-
 function setButtonLoading(button, loading, originalText) {
-
     if (!button) return;
-
     button.disabled = loading;
-
-    button.textContent = loading
-        ? "Please wait..."
-        : originalText;
+    button.textContent = loading ? "Please wait..." : originalText;
 }
 
+function formatDate(value) {
+    if (!value) return "Not available";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? "Not available"
+        : date.toLocaleDateString("en-KE");
+}
 
 /* =====================================================
-   3. SECTION NAVIGATION
+   3. NAVIGATION
 ===================================================== */
 
 function showSection(section) {
-
     const sections = ["home", "student", "sponsor"];
 
     if (!sections.includes(section)) return;
 
     sections.forEach(id => {
-
         document.getElementById(id)
             .classList.toggle("hidden", id !== section);
-
     });
 
-    if (section === "sponsor") {
-        loadSponsorNeeds();
-    }
+    if (section === "sponsor") loadSponsorNeeds();
+    if (section === "student") restoreStudentSession();
 
-    if (section === "student") {
-        restoreStudentSession();
-    }
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 
 /* =====================================================
    4. APPLICATION STATE
 ===================================================== */
 
 let selectedNeeds = new Map();
-
 let loadingNeeds = false;
-
+let currentStudentStatus = null;
 
 /* =====================================================
    5. STUDENT REGISTRATION
 ===================================================== */
 
 async function registerStudent() {
-
     const name = document.getElementById("regName").value.trim();
-
     const email = document.getElementById("regEmail").value.trim();
-
     const password = document.getElementById("regPassword").value;
 
-    if (
-        name.length < 2 ||
-        !email ||
-        password.length < 8
-    ) {
-
+    if (name.length < 2 || !email || password.length < 8) {
         message(
             "registerMessage",
             "Enter your full name, valid email and password of at least 8 characters.",
             "error"
         );
-
         return;
     }
 
     const button = document.getElementById("registerButton");
-
     setButtonLoading(button, true, "Register");
 
     try {
-
-        const { data, error } =
-            await foundationClient.auth.signUp({
-
-                email: email,
-
-                password: password,
-
-                options: {
-                    data: {
-                        full_name: name
-                    }
-                }
-
-            });
+        const { data, error } = await foundationClient.auth.signUp({
+            email,
+            password,
+            options: {
+                data: { full_name: name }
+            }
+        });
 
         if (error) throw error;
 
         if (data.session) {
-
             message(
                 "registerMessage",
-                "Registration successful. Your student profile has been created.",
+                "Registration successful. Loading your student account...",
                 "success"
             );
 
             await loadStudentDashboard();
-
         } else {
-
             message(
                 "registerMessage",
-                "Registration received. Please verify your email using the link sent to your inbox, then log in.",
+                "Registration received. Verify your email using the link sent to your inbox, then log in.",
                 "success"
             );
-
         }
 
     } catch (error) {
-
         console.error("Student registration error:", error);
-
-        message(
-            "registerMessage",
-            error.message || "Registration failed. Please try again.",
-            "error"
-        );
-
+        message("registerMessage", error.message || "Registration failed.", "error");
     } finally {
-
         setButtonLoading(button, false, "Register");
-
     }
-
 }
-
 
 /* =====================================================
    6. STUDENT LOGIN
 ===================================================== */
 
 async function loginStudent() {
-
     const email = document.getElementById("loginEmail").value.trim();
-
     const password = document.getElementById("loginPassword").value;
 
     if (!email || !password) {
-
-        message(
-            "loginMessage",
-            "Please enter your email and password.",
-            "error"
-        );
-
+        message("loginMessage", "Enter your email and password.", "error");
         return;
     }
 
     const button = document.getElementById("loginButton");
-
     setButtonLoading(button, true, "Login");
 
     try {
-
         const { data, error } =
             await foundationClient.auth.signInWithPassword({
-
-                email: email,
-
-                password: password
-
+                email,
+                password
             });
 
         if (error) throw error;
-
-        if (!data.session) {
-
-            throw new Error("Login succeeded but no session was returned.");
-
-        }
+        if (!data.session) throw new Error("No login session was returned.");
 
         await loadStudentDashboard();
 
     } catch (error) {
-
         console.error("Student login error:", error);
-
-        message(
-            "loginMessage",
-            error.message || "Unable to log in. Please try again.",
-            "error"
-        );
-
+        message("loginMessage", error.message || "Unable to log in.", "error");
     } finally {
-
         setButtonLoading(button, false, "Login");
-
     }
-
 }
 
-
 /* =====================================================
-   7. RESTORE STUDENT SESSION
+   7. SESSION RESTORATION
 ===================================================== */
 
 async function restoreStudentSession() {
-
     try {
-
-        const { data, error } =
-            await foundationClient.auth.getSession();
-
+        const { data, error } = await foundationClient.auth.getSession();
         if (error) throw error;
 
         if (data.session) {
-
             await loadStudentDashboard();
-
         } else {
-
-            document.getElementById("studentDashboard")
-                .classList.add("hidden");
-
-            document.getElementById("studentAuth")
-                .classList.remove("hidden");
-
+            document.getElementById("studentDashboard").classList.add("hidden");
+            document.getElementById("studentAuth").classList.remove("hidden");
         }
-
     } catch (error) {
-
         console.error("Session restoration error:", error);
-
     }
-
 }
-
 
 /* =====================================================
    8. STUDENT LOGOUT
 ===================================================== */
 
 async function logoutStudent() {
-
     try {
-
-        const { error } =
-            await foundationClient.auth.signOut();
-
+        const { error } = await foundationClient.auth.signOut();
         if (error) throw error;
 
-        document.getElementById("studentDashboard")
-            .classList.add("hidden");
+        currentStudentStatus = null;
 
-        document.getElementById("studentAuth")
-            .classList.remove("hidden");
+        document.getElementById("studentDashboard").classList.add("hidden");
+        document.getElementById("studentAuth").classList.remove("hidden");
 
-        message(
-            "loginMessage",
-            "You have logged out successfully.",
-            "success"
-        );
+        message("loginMessage", "You have logged out successfully.", "success");
 
     } catch (error) {
-
         console.error("Logout error:", error);
-
         alert(error.message || "Unable to log out.");
-
     }
-
 }
-
 
 /* =====================================================
    9. LOAD STUDENT DASHBOARD
 ===================================================== */
 
 async function loadStudentDashboard() {
-
     try {
-
         const { data: userData, error: userError } =
             await foundationClient.auth.getUser();
 
         if (userError) throw userError;
 
         if (!userData.user) {
-
-            document.getElementById("studentDashboard")
-                .classList.add("hidden");
-
-            document.getElementById("studentAuth")
-                .classList.remove("hidden");
-
+            document.getElementById("studentDashboard").classList.add("hidden");
+            document.getElementById("studentAuth").classList.remove("hidden");
             return;
-
         }
 
-        // Check student account status.
-
         const { data: status, error: statusError } =
-            await foundationClient.rpc(
-                "foundation_check_student_status"
-            );
+            await foundationClient.rpc("foundation_check_student_status");
 
         if (statusError) throw statusError;
 
         if (!status) {
+            document.getElementById("studentDashboard").classList.add("hidden");
+            document.getElementById("studentAuth").classList.remove("hidden");
 
             message(
                 "loginMessage",
                 "Student profile not found. Please contact the Foundation administrator.",
                 "error"
             );
-
             return;
-
         }
 
-        document.getElementById("studentAuth")
-            .classList.add("hidden");
+        currentStudentStatus = status;
 
-        document.getElementById("studentDashboard")
-            .classList.remove("hidden");
-
-
-        // Account status display.
+        document.getElementById("studentAuth").classList.add("hidden");
+        document.getElementById("studentDashboard").classList.remove("hidden");
 
         if (status === "suspended") {
-
             document.getElementById("studentStatus").innerHTML =
                 '<div class="notice error">Your account is suspended. Please contact the Foundation administrator.</div>';
 
+            document.getElementById("submitNeedCard").classList.add("hidden");
         } else {
-
             document.getElementById("studentStatus").innerHTML =
                 '<div class="notice success">Your student account is active.</div>';
 
+            document.getElementById("submitNeedCard").classList.remove("hidden");
         }
 
-
-        // Load student dashboard data.
-
         const { data, error } =
-            await foundationClient.rpc(
-                "foundation_student_dashboard"
-            );
+            await foundationClient.rpc("foundation_student_dashboard");
 
         if (error) throw error;
 
         if (!data || !data.student || !data.premium) {
-
             throw new Error("Incomplete student dashboard information returned.");
-
         }
 
         renderStudentDashboard(data);
 
+        await loadStudentNeeds();
+
     } catch (error) {
-
         console.error("Dashboard loading error:", error);
-
-        message(
-            "studentStatus",
-            error.message || "Unable to load your student dashboard.",
-            "error"
-        );
-
+        message("studentStatus", error.message || "Unable to load dashboard.", "error");
     }
-
 }
 
-
 /* =====================================================
-   10. RENDER STUDENT DASHBOARD
+   10. RENDER STUDENT INFORMATION AND PREMIUM
 ===================================================== */
 
 function renderStudentDashboard(data) {
-
     const s = data.student;
-
     const p = data.premium;
 
     document.getElementById("welcomeName").textContent =
         "Welcome, " + s.full_name;
 
-
-    // Student information.
-
     document.getElementById("studentInfo").innerHTML = `
-
-        <p>
-            <strong>Student Code:</strong>
-            ${escapeHTML(s.student_code)}
-        </p>
-
-        <p>
-            <strong>Name:</strong>
-            ${escapeHTML(s.full_name)}
-        </p>
-
-        <p>
-            <strong>Email:</strong>
-            ${escapeHTML(s.email)}
-        </p>
-
-        <p>
-            <strong>Account:</strong>
-            ${escapeHTML(s.account_status)}
-        </p>
-
+        <p><strong>Student Code:</strong> ${escapeHTML(s.student_code)}</p>
+        <p><strong>Name:</strong> ${escapeHTML(s.full_name)}</p>
+        <p><strong>Email:</strong> ${escapeHTML(s.email)}</p>
+        <p><strong>Account:</strong> ${escapeHTML(s.account_status)}</p>
     `;
 
-
-    // Student educational needs.
-
-    const needs = Array.isArray(data.needs)
-        ? data.needs
-        : [];
-
-    document.getElementById("myNeeds").innerHTML =
-
-        needs.length
-
-            ? needs.map(n => `
-
-                <div class="student-card">
-
-                    <strong>
-                        ${escapeHTML(n.item_name)}
-                    </strong>
-
-                    <p>
-                        ${escapeHTML(n.description || "")}
-                    </p>
-
-                    <p>
-                        ${money(n.expected_amount)}
-                    </p>
-
-                    <small>
-                        ${escapeHTML(n.funding_status)}
-                        ·
-                        ${escapeHTML(n.visibility)}
-                    </small>
-
-                </div>
-
-            `).join("")
-
-            : "<p>No support needs have been added to your account yet.</p>";
-
-
-    // Premium access.
-
     const premiumActive =
-        p.is_active === true &&
-        s.account_status === "active";
+        p.is_active === true && s.account_status === "active";
 
     document.getElementById("myPremium").innerHTML = `
-
-        <p>
-            <strong>Access status:</strong>
-            ${premiumActive ? "Active" : "Not currently active"}
-        </p>
-
-        <p>
-            <strong>Start:</strong>
-            ${escapeHTML(
-                p.starts_at
-                    ? new Date(p.starts_at).toLocaleDateString()
-                    : "Not set"
-            )}
-        </p>
-
-        <p>
-            <strong>Expiry:</strong>
-            ${escapeHTML(
-                p.expires_at
-                    ? new Date(p.expires_at).toLocaleDateString()
-                    : "Not set"
-            )}
-        </p>
-
-        <p>
-            <strong>Your confirmation:</strong>
-
+        <p><strong>Access status:</strong> ${premiumActive ? "Active" : "Not currently active"}</p>
+        <p><strong>Start:</strong> ${escapeHTML(formatDate(p.starts_at))}</p>
+        <p><strong>Expiry:</strong> ${escapeHTML(formatDate(p.expires_at))}</p>
+        <p><strong>Your confirmation:</strong>
             ${
                 p.working_confirmation === true
                     ? "Working"
@@ -1149,315 +784,335 @@ function renderStudentDashboard(data) {
                         ? "Not working"
                         : "Not yet confirmed"
             }
-
         </p>
 
         ${premiumActive ? `
-
-            <button
-                class="primary-btn"
-                onclick="confirmPremium(true)"
-            >
-                Premium is working
-            </button>
-
-            <button
-                class="gold-btn"
-                onclick="confirmPremium(false)"
-            >
-                Report a problem
-            </button>
-
+            <button class="primary-btn" onclick="confirmPremium(true)">Premium is working</button>
+            <button class="gold-btn" onclick="confirmPremium(false)">Report a problem</button>
         ` : ""}
-
     `;
-
 }
 
+/* =====================================================
+   11. STUDENT SUBMITS A SUPPORT NEED
+===================================================== */
+
+async function submitStudentNeed(event) {
+    event.preventDefault();
+
+    if (currentStudentStatus !== "active") {
+        message(
+            "needSubmitMessage",
+            "Only active student accounts can submit support requests.",
+            "error"
+        );
+        return;
+    }
+
+    const itemName =
+        document.getElementById("needItemName").value.trim();
+
+    const description =
+        document.getElementById("needDescription").value.trim();
+
+    const amount =
+        Number(document.getElementById("needAmount").value);
+
+    if (!itemName || !description || !Number.isFinite(amount) || amount <= 0) {
+        message(
+            "needSubmitMessage",
+            "Please provide all details and an amount greater than zero.",
+            "error"
+        );
+        return;
+    }
+
+    const button = document.getElementById("submitNeedButton");
+    setButtonLoading(button, true, "Submit Support Request");
+
+    try {
+        const { data, error } = await foundationClient.rpc(
+            "foundation_student_submit_need",
+            {
+                p_item_name: itemName,
+                p_description: description,
+                p_expected_amount: amount
+            }
+        );
+
+        if (error) throw error;
+
+        document.getElementById("needForm").reset();
+
+        message(
+            "needSubmitMessage",
+            "Your support request has been submitted successfully. It is awaiting Foundation review. Reference: " + data,
+            "success"
+        );
+
+        await loadStudentNeeds();
+
+    } catch (error) {
+        console.error("Support request submission error:", error);
+
+        message(
+            "needSubmitMessage",
+            error.message || "Unable to submit your request.",
+            "error"
+        );
+    } finally {
+        setButtonLoading(button, false, "Submit Support Request");
+    }
+}
 
 /* =====================================================
-   11. CONFIRM PREMIUM ACCESS
+   12. LOAD STUDENT'S OWN SUPPORT NEEDS
+===================================================== */
+
+async function loadStudentNeeds() {
+    const container = document.getElementById("myNeeds");
+
+    container.textContent = "Loading your support requests...";
+
+    try {
+        const { data, error } =
+            await foundationClient.rpc("foundation_student_dashboard");
+
+        if (error) throw error;
+
+        const needs = Array.isArray(data?.needs) ? data.needs : [];
+
+        if (!needs.length) {
+            container.innerHTML = `
+                <div class="notice">
+                    You have not submitted any support requests yet.
+                    Use the form above to submit your first request.
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = needs.map(n => {
+            const published = n.visibility === "active";
+
+            const visibilityText = published
+                ? "Published for sponsors"
+                : "Awaiting Foundation approval";
+
+            return `
+                <div class="student-card">
+                    <strong>${escapeHTML(n.item_name)}</strong>
+
+                    <p>${escapeHTML(n.description || "")}</p>
+
+                    <p class="amount">${money(n.expected_amount)}</p>
+
+                    <p>
+                        <span class="status-label ${published ? "status-approved" : "status-pending"}">
+                            ${escapeHTML(visibilityText)}
+                        </span>
+                    </p>
+
+                    <p class="muted">
+                        Funding status: ${escapeHTML(n.funding_status || "available")}
+                    </p>
+
+                    <p class="muted">
+                        Submitted: ${escapeHTML(formatDate(n.created_at))}
+                    </p>
+                </div>
+            `;
+        }).join("");
+
+    } catch (error) {
+        console.error("Student needs loading error:", error);
+
+        container.innerHTML = `
+            <div class="notice error">
+                Unable to load your support requests:
+                ${escapeHTML(error.message || "Please try again.")}
+            </div>
+        `;
+    }
+}
+
+/* =====================================================
+   13. PREMIUM CONFIRMATION
 ===================================================== */
 
 async function confirmPremium(working) {
-
     try {
-
-        const { error } =
-            await foundationClient.rpc(
-                "foundation_confirm_premium",
-                {
-                    p_working: working
-                }
-            );
+        const { error } = await foundationClient.rpc(
+            "foundation_confirm_premium",
+            { p_working: working }
+        );
 
         if (error) throw error;
 
         alert("Your confirmation has been recorded.");
-
         await loadStudentDashboard();
 
     } catch (error) {
-
         console.error("Premium confirmation error:", error);
-
         alert(error.message || "Unable to record your confirmation.");
-
     }
-
 }
 
-
 /* =====================================================
-   12. SPONSOR PORTAL
+   14. SPONSOR PORTAL
 ===================================================== */
 
 async function loadSponsorNeeds() {
-
     if (loadingNeeds) return;
 
     loadingNeeds = true;
 
-    const container =
-        document.getElementById("sponsorNeeds");
-
-    container.textContent =
-        "Loading available educational needs...";
+    const container = document.getElementById("sponsorNeeds");
+    container.textContent = "Loading approved educational needs...";
 
     try {
-
         const { data, error } =
-            await foundationClient.rpc(
-                "foundation_public_needs"
-            );
+            await foundationClient.rpc("foundation_sponsor_needs");
 
         if (error) throw error;
 
-        const available = Array.isArray(data)
-            ? data
-            : [];
-
-
-        // Remove selections that are no longer available.
+        const available = Array.isArray(data) ? data : [];
 
         const currentIds = new Set(
-            available.map(n => String(n.need_id))
+            available.map(n => String(n.id))
         );
 
         for (const id of selectedNeeds.keys()) {
-
-            if (!currentIds.has(id)) {
-
-                selectedNeeds.delete(id);
-
-            }
-
+            if (!currentIds.has(id)) selectedNeeds.delete(id);
         }
-
-
-        // No available needs.
 
         if (!available.length) {
-
             container.innerHTML = `
-
                 <div class="card">
-
-                    There are currently no available support needs.
+                    There are currently no published support needs.
                     Please check again later.
-
                 </div>
-
             `;
-
             updateTotal();
-
             return;
-
         }
 
-
-        // Group educational needs by student.
+        // The sponsor RPC intentionally returns student codes,
+        // not student names or private contact details.
 
         const groups = {};
 
         available.forEach(n => {
+            if (!n.id) return;
 
-            if (!n.need_id) return;
-
-            const studentKey = String(
-                n.student_code || "student"
-            );
+            const studentKey = String(n.student_code || "student");
 
             if (!groups[studentKey]) {
-
                 groups[studentKey] = {
-
-                    name: n.student_name || "Student",
-
-                    code: n.student_code || "",
-
+                    code: n.student_code || "Not available",
                     needs: []
-
                 };
-
             }
 
             groups[studentKey].needs.push(n);
-
         });
 
+        container.innerHTML = Object.values(groups).map(student => `
+            <div class="card">
+                <h3>Student ${escapeHTML(student.code)}</h3>
 
-        // Render student support needs.
+                ${student.needs.map(n => {
+                    const needId = String(n.id);
+                    const checked = selectedNeeds.has(needId);
 
-        container.innerHTML =
+                    return `
+                        <div class="need-row">
+                            <input
+                                type="checkbox"
+                                data-need-id="${escapeHTML(needId)}"
+                                ${checked ? "checked" : ""}
+                                onchange="toggleNeed(this.dataset.needId, this.checked)"
+                            >
 
-            Object.values(groups).map(student => `
-
-                <div class="card">
-
-                    <h3>
-                        ${escapeHTML(student.name)}
-                    </h3>
-
-                    <p class="muted">
-                        Student ID:
-                        ${escapeHTML(student.code)}
-                    </p>
-
-                    ${student.needs.map(n => {
-
-                        const needId = String(n.need_id);
-
-                        const checked =
-                            selectedNeeds.has(needId);
-
-                        return `
-
-                            <div class="need-row">
-
-                                <input
-                                    type="checkbox"
-                                    data-need-id="${escapeHTML(needId)}"
-                                    ${checked ? "checked" : ""}
-                                    onchange="toggleNeed(this.dataset.needId, this.checked, this)"
-                                >
-
-                                <div class="need-details">
-
-                                    <strong>
-                                        ${escapeHTML(n.item_name)}
-                                    </strong>
-
-                                    <p class="muted">
-                                        ${escapeHTML(n.description || "")}
-                                    </p>
-
-                                </div>
-
-                                <span class="amount">
-                                    ${money(n.expected_amount)}
-                                </span>
-
+                            <div class="need-details">
+                                <strong>${escapeHTML(n.item_name)}</strong>
+                                <p class="muted">${escapeHTML(n.description || "")}</p>
+                                <p class="muted">Funding: ${escapeHTML(n.funding_status || "available")}</p>
                             </div>
 
-                        `;
+                            <span class="amount">${money(n.expected_amount)}</span>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
+        `).join("");
 
-                    }).join("")}
-
-                </div>
-
-            `).join("");
-
+        // Keep the server-returned amounts as the source of truth.
+        available.forEach(n => {
+            const id = String(n.id);
+            if (selectedNeeds.has(id)) {
+                selectedNeeds.set(id, Number(n.expected_amount));
+            }
+        });
 
         updateTotal();
 
     } catch (error) {
-
         console.error("Sponsor needs loading error:", error);
 
         container.innerHTML = `
-
             <div class="notice error">
-
-                Unable to load educational needs.
-
+                Unable to load educational needs:
                 ${escapeHTML(error.message || "Please try again.")}
-
             </div>
 
-            <button
-                class="primary-btn"
-                onclick="loadSponsorNeeds()"
-            >
-                Retry
-            </button>
-
+            <button class="primary-btn" onclick="loadSponsorNeeds()">Retry</button>
         `;
-
     } finally {
-
         loadingNeeds = false;
-
     }
-
 }
 
-
 /* =====================================================
-   13. SELECT OR DESELECT SUPPORT NEED
+   15. SELECT OR DESELECT A SUPPORT NEED
 ===================================================== */
 
-function toggleNeed(id, checked, checkbox) {
-
+function toggleNeed(id, checked) {
     id = String(id);
 
     if (checked) {
-
-        const row = checkbox.closest(".need-row");
-
-        const amountText =
-            row.querySelector(".amount").textContent;
-
-        const amount = Number(
-            amountText.replace(/[^\d.]/g, "")
+        // The exact amount will be refreshed from the database
+        // whenever the sponsor list is loaded.
+        const checkbox = document.querySelector(
+            `input[data-need-id="${CSS.escape(id)}"]`
         );
 
+        const card = checkbox?.closest(".need-row");
+        const amountText = card?.querySelector(".amount")?.textContent || "";
+        const amount = Number(amountText.replace(/[^\d.]/g, ""));
+
         if (Number.isFinite(amount) && amount > 0) {
-
             selectedNeeds.set(id, amount);
-
         } else {
-
-            checkbox.checked = false;
-
+            if (checkbox) checkbox.checked = false;
             return;
-
         }
-
     } else {
-
         selectedNeeds.delete(id);
-
     }
 
     updateTotal();
-
 }
 
-
 /* =====================================================
-   14. UPDATE SPONSOR TOTAL
+   16. UPDATE SPONSOR TOTAL
 ===================================================== */
 
 function updateTotal() {
-
     let total = 0;
 
     selectedNeeds.forEach(amount => {
-
         total += amount;
-
     });
 
     document.getElementById("selectedCount").textContent =
@@ -1468,144 +1123,87 @@ function updateTotal() {
 
     document.getElementById("pledgeButton").disabled =
         selectedNeeds.size === 0;
-
 }
 
-
 /* =====================================================
-   15. SUBMIT SPONSORSHIP PLEDGE
+   17. SUBMIT SPONSORSHIP PLEDGE
 ===================================================== */
 
 async function submitPledge() {
-
-    const name =
-        document.getElementById("sponsorName").value.trim();
+    const name = document.getElementById("sponsorName").value.trim();
 
     if (name.length < 2) {
-
-        message(
-            "pledgeMessage",
-            "Please enter your name.",
-            "error"
-        );
-
+        message("pledgeMessage", "Please enter your name.", "error");
         return;
-
     }
 
     if (!selectedNeeds.size) {
-
-        message(
-            "pledgeMessage",
-            "Select at least one support item.",
-            "error"
-        );
-
+        message("pledgeMessage", "Select at least one support item.", "error");
         return;
-
     }
 
-
-    const button =
-        document.getElementById("pledgeButton");
-
+    const button = document.getElementById("pledgeButton");
     button.disabled = true;
-
     button.textContent = "Submitting...";
 
-
     try {
-
         const ids = Array.from(selectedNeeds.keys());
 
-        const { data, error } =
-            await foundationClient.rpc(
-                "foundation_create_pledge",
-                {
-                    p_sponsor_name: name,
-                    p_need_ids: ids
-                }
-            );
+        const { data, error } = await foundationClient.rpc(
+            "foundation_create_pledge",
+            {
+                p_sponsor_name: name,
+                p_need_ids: ids
+            }
+        );
 
         if (error) throw error;
 
-
-        // Clear successful selections.
-
         selectedNeeds.clear();
-
         updateTotal();
-
 
         message(
             "pledgeMessage",
-
             "Your pledge has been submitted successfully. Reference: " +
-            data +
-            ". The Foundation will follow up regarding payment.",
-
+                data +
+                ". The Foundation will follow up regarding payment.",
             "success"
         );
-
-
-        // Reload available support needs.
 
         await loadSponsorNeeds();
 
     } catch (error) {
-
         console.error("Pledge submission error:", error);
 
         message(
             "pledgeMessage",
-            error.message || "Unable to submit your pledge. Please try again.",
+            error.message || "Unable to submit your pledge.",
             "error"
         );
-
     } finally {
-
-        button.textContent =
-            "Submit Sponsorship Pledge";
-
-        button.disabled =
-            selectedNeeds.size === 0;
-
+        button.textContent = "Submit Sponsorship Pledge";
+        button.disabled = selectedNeeds.size === 0;
     }
-
 }
 
-
 /* =====================================================
-   16. AUTHENTICATION STATE LISTENER
+   18. AUTHENTICATION LISTENER
 ===================================================== */
 
-foundationClient.auth.onAuthStateChange(
-    (event, session) => {
+foundationClient.auth.onAuthStateChange((event, session) => {
+    console.log("Foundation authentication event:", event);
 
-        console.log(
-            "Foundation authentication event:",
-            event
-        );
+    if (event === "SIGNED_OUT") {
+        currentStudentStatus = null;
 
-        if (event === "SIGNED_OUT") {
-
-            document.getElementById("studentDashboard")
-                .classList.add("hidden");
-
-            document.getElementById("studentAuth")
-                .classList.remove("hidden");
-
-        }
-
+        document.getElementById("studentDashboard").classList.add("hidden");
+        document.getElementById("studentAuth").classList.remove("hidden");
     }
-);
-
+});
 
 /* =====================================================
-   17. INITIAL APPLICATION STARTUP
+   19. INITIAL STARTUP
 ===================================================== */
-
-// Restore the existing student session after the page loads.
 
 restoreStudentSession();
 
