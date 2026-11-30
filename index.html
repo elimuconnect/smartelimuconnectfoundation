@@ -31,277 +31,1005 @@
 })();
 </script>
 
+
 <style>
 :root {
-  --primary:#123c69;
-  --secondary:#087f8c;
-  --accent:#f2a900;
-  --light:#f3f7fb;
-  --white:#fff;
-  --text:#263445;
-  --muted:#6b7b8d;
-  --border:#e0e8ef;
-  --green:#16834a;
-  --red:#c0392b;
+  --primary: #12345a;
+  --primary-dark: #0b2340;
+  --secondary: #087f8c;
+  --secondary-dark: #06636d;
+  --accent: #f2b544;
+  --light: #f4f7fb;
+  --white: #ffffff;
+  --text: #26364a;
+  --muted: #68788c;
+  --border: #dce5ee;
+  --green: #16834a;
+  --red: #c0392b;
+  --shadow: 0 8px 24px rgba(16, 42, 67, 0.07);
+  --radius: 14px;
 }
 
-* { box-sizing:border-box; }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
 
 body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  color:var(--text);
-  background:var(--light);
-  line-height:1.6;
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background: var(--light);
+  line-height: 1.65;
+  font-size: 15px;
 }
+
+/* =========================
+   HEADER AND NAVIGATION
+========================= */
 
 header {
-  background:var(--primary);
-  color:white;
-  padding:16px 6%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:15px;
+  background: var(--primary-dark);
+  color: var(--white);
+  padding: 16px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  box-shadow: 0 3px 15px rgba(0,0,0,.12);
 }
 
-.brand { font-size:21px;font-weight:bold; }
+.brand {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  line-height: 1.3;
+}
 
 .brand small {
-  display:block;
-  font-size:11px;
-  font-weight:normal;
-  color:#d4e5f4;
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 400;
+  color: #c7d9eb;
+  letter-spacing: .2px;
 }
 
-nav { display:flex;gap:10px;flex-wrap:wrap; }
+nav {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+/* =========================
+   BUTTONS
+========================= */
 
 button {
-  border:none;
-  border-radius:7px;
-  padding:11px 17px;
-  cursor:pointer;
-  font-size:14px;
-  font-weight:600;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 19px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background .2s, transform .2s, box-shadow .2s;
 }
 
-button:disabled { opacity:.5;cursor:not-allowed; }
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
 
-.primary-btn { background:var(--secondary);color:white; }
-.gold-btn { background:var(--accent);color:#182536; }
-.outline-btn { background:transparent;color:white;border:1px solid white; }
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(8,127,140,.25);
+  outline-offset: 2px;
+}
+
+.primary-btn {
+  background: var(--secondary);
+  color: white;
+}
+
+.primary-btn:hover:not(:disabled) {
+  background: var(--secondary-dark);
+}
+
+.gold-btn {
+  background: var(--accent);
+  color: #243247;
+}
+
+.gold-btn:hover:not(:disabled) {
+  background: #e5a52e;
+}
+
+.outline-btn {
+  background: transparent;
+  color: white;
+  border: 1px solid rgba(255,255,255,.65);
+}
+
+.outline-btn:hover:not(:disabled) {
+  background: rgba(255,255,255,.12);
+}
+
+/* =========================
+   HOME PAGE / HERO
+========================= */
 
 .hero {
-  background:linear-gradient(120deg,#123c69,#087f8c);
-  color:white;
-  padding:75px 7%;
-  text-align:center;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255,255,255,.12), transparent 28%),
+    linear-gradient(125deg, #102e50 0%, #123f68 48%, #087f8c 100%);
+  color: white;
+  padding: 88px 7%;
+  text-align: center;
 }
 
-.hero h1 { font-size:clamp(30px,5vw,48px);margin:0 0 12px; }
-.hero p { max-width:680px;margin:0 auto 25px;color:#e6f2f8; }
+.hero h1 {
+  max-width: 850px;
+  margin: 0 auto 18px;
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -.8px;
+}
+
+.hero p {
+  max-width: 690px;
+  margin: 0 auto 30px;
+  color: #e1edf7;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.hero button {
+  margin: 5px;
+  min-width: 155px;
+}
+
+/* =========================
+   PAGE CONTAINERS
+========================= */
 
 .container {
-  width:92%;
-  max-width:1100px;
-  margin:35px auto;
+  width: 92%;
+  max-width: 1160px;
+  margin: 42px auto;
 }
 
-.section-title { color:var(--primary);margin-bottom:8px; }
+.section-title {
+  color: var(--primary);
+  font-size: clamp(25px, 3vw, 32px);
+  line-height: 1.25;
+  margin: 0 0 9px;
+  font-weight: 800;
+}
+
+h2, h3, h4 {
+  color: var(--primary);
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 19px;
+  margin-top: 0;
+  margin-bottom: 13px;
+}
+
+p {
+  margin-top: 7px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================
+   CARDS AND GRIDS
+========================= */
 
 .card {
-  background:white;
-  padding:23px;
-  border-radius:12px;
-  border:1px solid var(--border);
-  box-shadow:0 3px 12px rgba(0,0,0,.035);
-  margin-bottom:20px;
+  background: var(--white);
+  padding: 25px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  margin-bottom: 22px;
 }
 
 .grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-  gap:18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
 }
 
-input,textarea,select {
-  width:100%;
-  padding:12px;
-  margin:6px 0 15px;
-  border:1px solid var(--border);
-  border-radius:7px;
-  font:inherit;
-  background:white;
+#home .card {
+  border-top: 4px solid var(--secondary);
+  transition: transform .2s, box-shadow .2s;
 }
 
-textarea { min-height:110px;resize:vertical; }
+#home .card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(16,42,67,.10);
+}
 
-label { font-size:13px;font-weight:bold;display:block; }
+/* Student and donor sections */
+#student,
+#sponsor {
+  min-height: 65vh;
+}
 
-.hidden { display:none!important; }
-.muted { color:var(--muted);font-size:13px; }
+#student > p,
+#sponsor > p {
+  color: var(--muted);
+  max-width: 800px;
+}
+
+/* =========================
+   FORMS AND INPUTS
+========================= */
+
+label {
+  display: block;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  margin: 13px 0 5px;
+}
+
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  padding: 13px 14px;
+  margin: 6px 0 15px;
+  border: 1px solid #ccd8e4;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: white;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: #9eafc0;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(8,127,140,.10);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #98a5b3;
+}
+
+textarea {
+  min-height: 125px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* Registration and login forms */
+#studentAuth .card {
+  padding: 28px;
+}
+
+#studentAuth .card:first-child {
+  border-top: 4px solid var(--secondary);
+}
+
+#studentAuth .card:last-child {
+  border-top: 4px solid var(--accent);
+}
+
+#studentAuth button {
+  min-width: 125px;
+}
+
+/* =========================
+   NOTICES AND MESSAGES
+========================= */
 
 .notice {
-  padding:13px;
-  border-radius:8px;
-  margin:12px 0;
-  background:#edf5fc;
-  color:var(--primary);
-  font-size:14px;
+  padding: 15px 17px;
+  border-radius: 9px;
+  margin: 14px 0;
+  background: #eaf3fb;
+  color: #17436c;
+  border: 1px solid #d5e6f5;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-.success { background:#e9f7ee;color:var(--green); }
-.error { background:#fff0ed;color:var(--red); }
-
-.student-card {
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:17px;
-  margin:15px 0;
-  background:white;
+.success {
+  background: #eaf7ef;
+  color: #17663a;
+  border-color: #c9ead5;
 }
+
+.error {
+  background: #fff0ed;
+  color: #a52d24;
+  border-color: #f3d0ca;
+}
+
+/* =========================
+   STUDENT DASHBOARD
+========================= */
+
+#studentDashboard > .card:first-child {
+  border-left: 4px solid var(--secondary);
+}
+
+#welcomeName {
+  margin-bottom: 3px;
+  font-size: 23px;
+}
+
+#studentInfo {
+  background: #f7fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-top: 15px;
+}
+
+#studentInfo p {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+#studentInfo strong {
+  color: var(--primary);
+}
+
+/* =========================
+   SUPPORT CATALOGUE
+========================= */
 
 .catalogue-grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(245px,1fr));
-  gap:14px;
-  margin-top:18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+  gap: 17px;
+  margin-top: 20px;
 }
 
 .catalogue-item {
-  border:1px solid var(--border);
-  border-radius:11px;
-  padding:16px;
-  background:white;
-  transition:border-color .2s, box-shadow .2s;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 19px;
+  background: white;
+  box-shadow: 0 3px 10px rgba(16,42,67,.035);
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+
+.catalogue-item:hover {
+  border-color: #a9cbd0;
+  box-shadow: 0 7px 18px rgba(8,127,140,.08);
+  transform: translateY(-2px);
 }
 
 .catalogue-item.selected {
-  border:2px solid var(--secondary);
-  background:#f2fbfc;
-  box-shadow:0 3px 12px rgba(8,127,140,.08);
+  border: 2px solid var(--secondary);
+  background: #f1fafb;
+  box-shadow: 0 5px 16px rgba(8,127,140,.10);
 }
 
 .catalogue-item-top {
-  display:flex;
-  align-items:flex-start;
-  gap:10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .catalogue-item-top input {
-  width:19px;
-  height:19px;
-  margin:4px 0 0;
-  flex-shrink:0;
-  accent-color:var(--secondary);
+  width: 19px;
+  height: 19px;
+  margin: 4px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--secondary);
+  cursor: pointer;
 }
 
 .catalogue-item-name {
-  font-weight:bold;
-  color:var(--primary);
-  font-size:16px;
+  font-weight: 800;
+  color: var(--primary);
+  font-size: 16px;
+  line-height: 1.4;
 }
 
 .catalogue-description {
-  color:var(--muted);
-  font-size:13px;
-  margin:10px 0;
-  min-height:60px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 13px 0;
+  min-height: 60px;
 }
 
 .catalogue-price {
-  color:var(--secondary);
-  font-weight:bold;
-  font-size:17px;
+  color: var(--secondary-dark);
+  font-weight: 800;
+  font-size: 17px;
+  margin-top: 5px;
+  line-height: 1.5;
 }
 
 .quantity-area {
-  margin-top:12px;
-  padding-top:10px;
-  border-top:1px solid var(--border);
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.quantity-area label {
+  margin-top: 0;
 }
 
 .quantity-area input {
-  margin:5px 0;
-  max-width:120px;
+  margin: 7px 0;
+  max-width: 125px;
 }
 
 .item-subtotal {
-  font-size:13px;
-  font-weight:bold;
-  color:var(--primary);
-  margin-top:5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+/* =========================
+   STUDENT REQUEST HISTORY
+========================= */
+
+.student-card {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--secondary);
+  border-radius: 11px;
+  padding: 19px;
+  margin: 14px 0;
+  background: white;
+  box-shadow: 0 3px 10px rgba(16,42,67,.035);
+}
+
+.student-card > strong {
+  display: block;
+  color: var(--primary);
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.student-card p {
+  margin: 8px 0;
+}
+
+/* =========================
+   DONOR / SPONSOR CARDS
+========================= */
+
+#sponsorNeeds > .card {
+  border-top: 4px solid var(--secondary);
+}
+
+#sponsorNeeds h3 {
+  margin-bottom: 8px;
+}
+
+#sponsorNeeds > .card > p {
+  background: #f7fafc;
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 13px;
+  line-height: 1.65;
 }
 
 .need-row {
-  display:flex;
-  gap:12px;
-  align-items:flex-start;
-  padding:13px 0;
-  border-top:1px solid var(--border);
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 17px 4px;
+  border-top: 1px solid var(--border);
 }
 
-.need-row input { width:18px;margin-top:5px; }
-.need-details { flex:1; }
+.need-row input {
+  width: 19px;
+  height: 19px;
+  margin: 4px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--secondary);
+  cursor: pointer;
+}
+
+.need-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.need-details strong {
+  color: var(--primary);
+  font-size: 15px;
+}
+
+.need-details p {
+  margin: 5px 0;
+  line-height: 1.55;
+}
 
 .amount {
-  color:var(--secondary);
-  font-weight:bold;
-  white-space:nowrap;
+  color: var(--secondary-dark);
+  font-weight: 800;
+  white-space: normal;
+  text-align: right;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
+/* =========================
+   TOTAL / PLEDGE PANELS
+========================= */
+
 .total-panel {
-  position:sticky;
-  bottom:0;
-  background:white;
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:18px;
-  box-shadow:0 -3px 15px rgba(0,0,0,.08);
-  z-index:5;
-  margin-top:20px;
+  position: sticky;
+  bottom: 10px;
+  background: white;
+  border: 1px solid #cbd9e5;
+  border-top: 4px solid var(--secondary);
+  border-radius: 13px;
+  padding: 21px;
+  box-shadow: 0 -4px 22px rgba(16,42,67,.10);
+  z-index: 5;
+  margin-top: 24px;
 }
 
 .total-value {
-  font-size:25px;
-  font-weight:bold;
-  color:var(--primary);
+  font-size: clamp(22px, 3vw, 29px);
+  font-weight: 900;
+  color: var(--primary);
+  margin: 8px 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
+
+#catalogueSummary {
+  line-height: 1.7;
+}
+
+#submitNeedButton,
+#pledgeButton {
+  min-height: 45px;
+}
+
+/* =========================
+   STATUS LABELS
+========================= */
 
 .status-label {
-  display:inline-block;
-  padding:4px 9px;
-  border-radius:20px;
-  font-size:12px;
-  font-weight:bold;
-  background:#edf5fc;
-  color:var(--primary);
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #edf3f9;
+  color: var(--primary);
+  letter-spacing: .2px;
 }
 
-.status-pending { background:#fff4d8;color:#805900; }
-.status-approved { background:#e9f7ee;color:var(--green); }
+.status-pending {
+  background: #fff5dc;
+  color: #805900;
+}
+
+.status-approved {
+  background: #e8f7ed;
+  color: #176b3c;
+}
+
+/* =========================
+   PREMIUM ACCESS
+========================= */
+
+#myPremium {
+  background: #f7fafc;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+#myPremium p {
+  margin: 7px 0;
+}
+
+#myPremium button {
+  margin: 7px 6px 0 0;
+}
+
+/* =========================
+   FOOTER
+========================= */
 
 footer {
-  background:var(--primary);
-  color:white;
-  text-align:center;
-  padding:28px 15px;
-  margin-top:50px;
+  background: var(--primary-dark);
+  color: white;
+  text-align: center;
+  padding: 36px 18px;
+  margin-top: 65px;
+  line-height: 1.8;
 }
 
-footer small { color:#d4e5f4; }
-
-@media(max-width:600px) {
-  header { justify-content:center;text-align:center; }
-  nav { justify-content:center; }
-  nav button { padding:9px 12px; }
-  .hero { padding:50px 5%; }
-  .card { padding:17px; }
-  .need-row { flex-wrap:wrap; }
-  .total-panel { padding:14px; }
+footer strong {
+  font-size: 17px;
+  letter-spacing: .5px;
 }
+
+footer small {
+  color: #c7d9eb;
+  font-size: 12px;
+}
+
+/* =========================
+   RESPONSIVE TABLET
+========================= */
+
+@media (max-width: 850px) {
+  header {
+    padding: 16px 4%;
+  }
+
+  .container {
+    width: 94%;
+  }
+
+  .hero {
+    padding: 70px 5%;
+  }
+
+  .card {
+    padding: 21px;
+  }
+}
+
+/* =========================
+   RESPONSIVE MOBILE
+========================= */
+
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+  }
+
+  header {
+    justify-content: center;
+    text-align: center;
+    padding: 17px 14px;
+  }
+
+  .brand {
+    font-size: 19px;
+  }
+
+  nav {
+    justify-content: center;
+    width: 100%;
+    gap: 7px;
+  }
+
+  nav button {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .hero {
+    padding: 55px 6%;
+  }
+
+  .hero h1 {
+    font-size: 34px;
+  }
+
+  .hero p {
+    font-size: 15px;
+  }
+
+  .hero button {
+    width: 100%;
+    max-width: 260px;
+  }
+
+  .container {
+    width: 93%;
+    margin: 27px auto;
+  }
+
+  .card {
+    padding: 18px;
+    border-radius: 11px;
+  }
+
+  .grid,
+  .catalogue-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  #studentAuth .card {
+    padding: 20px;
+  }
+
+  .catalogue-description {
+    min-height: auto;
+  }
+
+  .need-row {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .need-row .amount {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .total-panel {
+    position: relative;
+    bottom: auto;
+    padding: 17px;
+  }
+
+  .total-value {
+    font-size: 23px;
+  }
+
+  .student-card {
+    padding: 15px;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  footer {
+    margin-top: 40px;
+    padding: 29px 15px;
+  }
+}
+
+/* =========================
+   SMALL MOBILE
+========================= */
+
+@media (max-width: 360px) {
+  nav button {
+    padding: 8px 9px;
+    font-size: 11px;
+  }
+
+  .hero h1 {
+    font-size: 29px;
+  }
+
+  .total-value {
+    font-size: 20px;
+  }
+}
+
+
+
+
+/* DONOR QUANTITY SELECTION */
+
+.student-profile-info {
+  background: #f7fafc;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px 15px;
+  margin: 12px 0 18px;
+}
+
+.student-profile-info p {
+  margin: 5px 0;
+}
+
+.student-description {
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+  padding-top: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.student-description p {
+  margin-bottom: 0;
+}
+
+.need-quantity-box {
+  background: #f1f8fa;
+  border: 1px solid #d5e8eb;
+  border-radius: 9px;
+  padding: 11px;
+  margin-top: 12px;
+}
+
+.need-quantity-box label {
+  margin: 0 0 5px;
+  font-size: 12px;
+}
+
+.need-quantity-box input {
+  width: 105px;
+  margin: 5px 0;
+  padding: 9px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.need-quantity-box input:disabled {
+  background: #edf0f3;
+  cursor: not-allowed;
+}
+
+.need-quantity-info {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.need-subtotal {
+  color: var(--secondary-dark);
+  font-weight: 800;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.need-total-requested {
+  display: inline-block;
+  background: #eaf3fb;
+  color: #17436c;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  margin-top: 5px;
+}
+
+@media (max-width: 600px) {
+  .need-quantity-box input {
+    width: 100%;
+    max-width: 130px;
+  }
+}
+
+.student-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    cursor: pointer;
+}
+
+.student-summary strong {
+    font-size: 15px;
+}
+
+.student-extra {
+    display: none;
+    padding: 0 12px 12px;
+}
+
+.student-card.expanded .student-extra {
+    display: block;
+}
+
+.show-more-btn {
+    background: transparent;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.student-card {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+
+/* =========================================
+   DONOR STUDENT COLLAPSIBLE DISPLAY
+========================================= */
+
+.donor-student-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--secondary);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+}
+
+.donor-student-header h3 {
+    margin: 0 0 10px;
+    font-size: 17px;
+}
+
+.donor-student-header p {
+    margin: 7px 0;
+}
+
+.student-description {
+    margin-top: 12px;
+    padding: 12px;
+    background: #f5f8fc;
+    border-radius: 8px;
+    line-height: 1.6;
+}
+
+.student-description p {
+    margin-bottom: 0;
+}
+
+.donor-student-needs {
+    display: none;
+    padding-top: 15px;
+    margin-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.donor-student-card.needs-expanded .donor-student-needs {
+    display: block;
+}
+
+.show-needs-btn {
+    margin-top: 12px;
+    padding: 9px 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.show-needs-btn:hover {
+    opacity: 0.9;
+}
+
 </style>
+
 </head>
 
 <body>
@@ -375,6 +1103,15 @@ footer small { color:#d4e5f4; }
       <label>Email Address</label>
       <input id="regEmail" type="email" placeholder="Enter email">
 
+      <label>County Where You Live</label>
+      <input id="regCounty" type="text" placeholder="e.g. Mombasa, Kisumu, Nairobi" maxlength="80" required>
+
+      <label>Briefly Explain Your Situation / Why You Need Support</label>
+      <textarea id="regNeedDescription" maxlength="700" minlength="30"
+        placeholder="Briefly explain the challenges affecting your education, such as financial difficulties, lack of learning devices, learning materials, school fees, or limited access to internet. Be honest and avoid sharing highly private information."
+        required></textarea>
+      <p class="muted">Write at least 30 characters. This statement helps the Foundation assess your request and may be shared with potential sponsors after review.</p>
+
       <label>Password</label>
       <input id="regPassword" type="password" placeholder="At least 8 characters">
 
@@ -430,7 +1167,7 @@ footer small { color:#d4e5f4; }
       <p class="muted">
         Select the items or services you need from the official Foundation catalogue.
         Prices are set by the Foundation. Your selections will be reviewed before
-        they are published to sponsors.
+        they are published to sponsors. Amounts are displayed in KSh and approximate US Dollars.
       </p>
 
       <div class="notice">
@@ -492,6 +1229,7 @@ footer small { color:#d4e5f4; }
 
   <div class="notice">
     A pledge is a declaration of intended support, not confirmation of payment.
+    Amounts are shown in Kenyan Shillings and approximate US Dollars. KSh is the official request currency.
   </div>
 
   <div id="sponsorMessage"></div>
@@ -540,11 +1278,24 @@ if (!foundationClient || !foundationClient.auth) {
    2. HELPERS
 ===================================================== */
 
-const money = value =>
+// Reference conversion rate for display only. KSh remains the official request amount.
+const KES_PER_USD = 130.10;
+
+const kesMoney = value =>
     new Intl.NumberFormat("en-KE", {
         style: "currency",
-        currency: "KES"
+        currency: "KES",
+        maximumFractionDigits: 2
     }).format(Number(value || 0));
+
+const usdMoney = value =>
+    new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 2
+    }).format(Number(value || 0) / KES_PER_USD);
+
+const money = value => `${kesMoney(value)} (approx. ${usdMoney(value)})`;
 
 const escapeHTML = value =>
     String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -606,6 +1357,7 @@ function showSection(section) {
 let selectedNeeds = new Map();
 let loadingNeeds = false;
 let currentStudentStatus = null;
+let currentStudentProfile = { county: "", need_description: "" };
 
 let supportCatalogue = [];
 let selectedCatalogue = new Map();
@@ -618,12 +1370,15 @@ let catalogueLoading = false;
 async function registerStudent() {
     const name = document.getElementById("regName").value.trim();
     const email = document.getElementById("regEmail").value.trim();
+    const county = document.getElementById("regCounty").value.trim();
+    const needDescription = document.getElementById("regNeedDescription").value.trim();
     const password = document.getElementById("regPassword").value;
 
-    if (name.length < 2 || !email || password.length < 8) {
+    if (name.length < 2 || !email || password.length < 8 ||
+        county.length < 2 || needDescription.length < 30) {
         message(
             "registerMessage",
-            "Enter your full name, valid email and password of at least 8 characters.",
+            "Enter your full name, valid email, county, a hardship statement of at least 30 characters and a password of at least 8 characters.",
             "error"
         );
         return;
@@ -637,7 +1392,11 @@ async function registerStudent() {
             email,
             password,
             options: {
-                data: { full_name: name }
+                data: {
+                    full_name: name,
+                    county: county,
+                    need_description: needDescription
+                }
             }
         });
 
@@ -763,6 +1522,26 @@ async function loadStudentDashboard() {
             return;
         }
 
+        // Keep the student's county and hardship statement in the student profile table.
+        const profile = userData.user.user_metadata || {};
+        currentStudentProfile = {
+            county: String(profile.county || "").trim(),
+            need_description: String(profile.need_description || "").trim()
+        };
+        const county = String(profile.county || "").trim();
+        const needDescription = String(profile.need_description || "").trim();
+
+        if (county && needDescription) {
+            const { error: profileError } = await foundationClient.rpc(
+                "foundation_student_update_profile",
+                {
+                    p_county: county,
+                    p_need_description: needDescription
+                }
+            );
+            if (profileError) throw profileError;
+        }
+
         const { data: status, error: statusError } =
             await foundationClient.rpc("foundation_check_student_status");
 
@@ -834,6 +1613,8 @@ function renderStudentDashboard(data) {
         <p><strong>Student Code:</strong> ${escapeHTML(s.student_code)}</p>
         <p><strong>Name:</strong> ${escapeHTML(s.full_name)}</p>
         <p><strong>Email:</strong> ${escapeHTML(s.email)}</p>
+        <p><strong>County:</strong> ${escapeHTML(currentStudentProfile.county || s.county || "Not provided")}</p>
+        <p><strong>Why I need support:</strong><br>${escapeHTML(currentStudentProfile.need_description || s.need_description || "Not provided")}</p>
         <p><strong>Account:</strong> ${escapeHTML(s.account_status)}</p>
     `;
 
@@ -921,6 +1702,31 @@ async function loadSupportCatalogue() {
    12. RENDER CATALOGUE ITEMS
 ===================================================== */
 
+// Books must have quantity selection even if the database
+// currently has allow_quantity = false.
+function isBookItem(item) {
+    const name = String(item.item_name || "").toLowerCase();
+    const code = String(item.item_code || "").toLowerCase();
+
+    return (
+        /\b(book|books|textbook|textbooks)\b/.test(name) ||
+        /\b(book|books|textbook|textbooks)\b/.test(code)
+    );
+}
+
+// A catalogue item supports quantity if the database allows it
+// OR if it is a book.
+function supportsQuantity(item) {
+    return item.allow_quantity === true || isBookItem(item);
+}
+
+// Give books a clear quantity label.
+function getQuantityLabel(item) {
+    if (isBookItem(item)) return "books";
+
+    return String(item.unit_label || "units");
+}
+
 function renderSupportCatalogue() {
     const container = document.getElementById("catalogueItems");
 
@@ -928,11 +1734,17 @@ function renderSupportCatalogue() {
         <div class="catalogue-grid">
             ${supportCatalogue.map(item => {
                 const selected = selectedCatalogue.has(item.id);
+
                 const quantity = selected
                     ? selectedCatalogue.get(item.id)
                     : 1;
 
                 const isAppPlan = item.selection_group === "APP_ACCESS";
+                const hasQuantity = supportsQuantity(item);
+                const quantityLabel = getQuantityLabel(item);
+
+                const unitPrice = Number(item.unit_price) || 0;
+                const subtotal = unitPrice * quantity;
 
                 return `
                     <div class="catalogue-item ${selected ? "selected" : ""}"
@@ -952,8 +1764,14 @@ function renderSupportCatalogue() {
                                 </div>
 
                                 <div class="catalogue-price">
-                                    ${money(item.unit_price)}
-                                    <span class="muted">/ ${escapeHTML(item.unit_label)}</span>
+                                    ${money(unitPrice)}
+                                    <span class="muted">
+                                        / ${escapeHTML(
+                                            isBookItem(item)
+                                                ? "book"
+                                                : item.unit_label || "unit"
+                                        )}
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -969,10 +1787,11 @@ function renderSupportCatalogue() {
                             </p>
                         ` : ""}
 
-                        ${item.allow_quantity ? `
+                        ${hasQuantity ? `
                             <div class="quantity-area">
+
                                 <label for="quantity-${item.id}">
-                                    Number of ${escapeHTML(item.unit_label)}s
+                                    Number of ${escapeHTML(quantityLabel)} required
                                 </label>
 
                                 <input
@@ -986,13 +1805,15 @@ function renderSupportCatalogue() {
                                     onchange="changeCatalogueQuantity('${item.id}', this.value)"
                                 >
 
-                                <div class="item-subtotal" id="subtotal-${item.id}">
-                                    Subtotal: ${money(Number(item.unit_price) * quantity)}
+                                <div class="item-subtotal"
+                                     id="subtotal-${item.id}">
+                                    Subtotal: ${money(subtotal)}
                                 </div>
+
                             </div>
                         ` : `
                             <div class="item-subtotal">
-                                Total: ${money(item.unit_price)}
+                                Total: ${money(unitPrice)}
                             </div>
                         `}
 
@@ -1015,6 +1836,7 @@ function toggleCatalogueItem(id, checked) {
     if (!item) return;
 
     if (checked) {
+
         // Only one app subscription can be selected at a time.
         if (item.selection_group === "APP_ACCESS") {
             supportCatalogue
@@ -1025,7 +1847,10 @@ function toggleCatalogueItem(id, checked) {
                 .forEach(other => selectedCatalogue.delete(other.id));
         }
 
+        // Start with one book, one tutoring hour,
+        // or one unit of another quantity-based item.
         selectedCatalogue.set(id, 1);
+
     } else {
         selectedCatalogue.delete(id);
     }
@@ -1034,27 +1859,31 @@ function toggleCatalogueItem(id, checked) {
 }
 
 /* =====================================================
-   14. CHANGE QUANTITY - TUTORING
+   14. CHANGE QUANTITY - BOOKS, TUTORING AND OTHER ITEMS
 ===================================================== */
 
 function changeCatalogueQuantity(id, value) {
     const item = supportCatalogue.find(entry => entry.id === id);
 
-    if (!item || !item.allow_quantity) return;
+    if (!item || !supportsQuantity(item)) return;
 
     let quantity = Number.parseInt(value, 10);
 
-    if (!Number.isInteger(quantity) || quantity < 1) quantity = 1;
-    if (quantity > 100) quantity = 100;
-
-    if (!selectedCatalogue.has(id)) {
-        selectedCatalogue.set(id, quantity);
-    } else {
-        selectedCatalogue.set(id, quantity);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+        quantity = 1;
     }
+
+    if (quantity > 100) {
+        quantity = 100;
+    }
+
+    // Preserve the selected item and update its quantity.
+    selectedCatalogue.set(id, quantity);
 
     renderSupportCatalogue();
 }
+
+
 
 /* =====================================================
    15. CALCULATE STUDENT TOTAL
@@ -1255,9 +2084,11 @@ async function confirmPremium(working) {
         alert(error.message || "Unable to record your confirmation.");
     }
 }
-
 /* =====================================================
-   19. SPONSOR PORTAL
+   19. SPONSOR PORTAL - LOAD AVAILABLE NEEDS
+===================================================== */
+/* =====================================================
+   19. SPONSOR PORTAL - LOAD AVAILABLE NEEDS
 ===================================================== */
 
 async function loadSponsorNeeds() {
@@ -1275,13 +2106,16 @@ async function loadSponsorNeeds() {
         if (error) throw error;
 
         const available = Array.isArray(data) ? data : [];
+        sponsorNeedsData = available;
 
         const currentIds = new Set(
             available.map(n => String(n.id))
         );
 
         for (const id of selectedNeeds.keys()) {
-            if (!currentIds.has(id)) selectedNeeds.delete(id);
+            if (!currentIds.has(id)) {
+                selectedNeeds.delete(id);
+            }
         }
 
         if (!available.length) {
@@ -1291,66 +2125,48 @@ async function loadSponsorNeeds() {
                     Please check again later.
                 </div>
             `;
+
             updateTotal();
             return;
         }
 
-        const groups = {};
-
-        available.forEach(n => {
-            if (!n.id) return;
-
-            const studentKey = String(n.student_code || "student");
-
-            if (!groups[studentKey]) {
-                groups[studentKey] = {
-                    code: n.student_code || "Not available",
-                    needs: []
-                };
-            }
-
-            groups[studentKey].needs.push(n);
-        });
-
-        container.innerHTML = Object.values(groups).map(student => `
-            <div class="card">
-                <h3>Student ${escapeHTML(student.code)}</h3>
-
-                ${student.needs.map(n => {
-                    const needId = String(n.id);
-                    const checked = selectedNeeds.has(needId);
-
-                    return `
-                        <div class="need-row">
-                            <input
-                                type="checkbox"
-                                data-need-id="${escapeHTML(needId)}"
-                                ${checked ? "checked" : ""}
-                                onchange="toggleNeed(this.dataset.needId, this.checked)"
-                            >
-
-                            <div class="need-details">
-                                <strong>${escapeHTML(n.item_name)}</strong>
-                                <p class="muted">${escapeHTML(n.description || "")}</p>
-                                <p class="muted">Funding: ${escapeHTML(n.funding_status || "available")}</p>
-                            </div>
-
-                            <span class="amount">${money(n.expected_amount)}</span>
-                        </div>
-                    `;
-                }).join("")}
-            </div>
-        `).join("");
-
-        // Refresh selected amounts from the current server response.
         available.forEach(n => {
             const id = String(n.id);
-            if (selectedNeeds.has(id)) {
-                selectedNeeds.set(id, Number(n.expected_amount));
+
+            if (!selectedNeeds.has(id)) return;
+
+            const availableQuantity = getAvailableQuantity(n);
+            const existing = selectedNeeds.get(id);
+
+            if (isQuantityNeed(n)) {
+                const newQuantity = Math.min(
+                    existing.quantity,
+                    availableQuantity
+                );
+
+                if (newQuantity < 1) {
+                    selectedNeeds.delete(id);
+                } else {
+                    const unitPrice = getNeedUnitPrice(n);
+
+                    selectedNeeds.set(id, {
+                        quantity: newQuantity,
+                        unitPrice: unitPrice,
+                        amount: newQuantity * unitPrice
+                    });
+                }
+            } else {
+                const amount = Number(n.expected_amount || 0);
+
+                selectedNeeds.set(id, {
+                    quantity: 1,
+                    unitPrice: amount,
+                    amount: amount
+                });
             }
         });
 
-        updateTotal();
+        loadSponsorNeedsDisplay();
 
     } catch (error) {
         console.error("Sponsor needs loading error:", error);
@@ -1361,51 +2177,497 @@ async function loadSponsorNeeds() {
                 ${escapeHTML(error.message || "Please try again.")}
             </div>
 
-            <button class="primary-btn" onclick="loadSponsorNeeds()">Retry</button>
+            <button class="primary-btn" onclick="loadSponsorNeeds()">
+                Retry
+            </button>
         `;
     } finally {
         loadingNeeds = false;
     }
 }
+/* =====================================================
+   20. IDENTIFY QUANTITY-BASED DONOR NEEDS
+===================================================== */
+
+// Books/textbooks and one-on-one tutoring allow sponsors
+// to select a partial quantity of the student's request.
+
+function isQuantityNeed(need) {
+    const itemName = String(need.item_name || "").toLowerCase();
+    const description = String(need.description || "").toLowerCase();
+
+    const text = itemName + " " + description;
+
+    const isBook =
+        /\b(book|books|textbook|textbooks)\b/.test(text);
+
+    const isOneOnOne =
+        /\bone[\s-]*on[\s-]*one\b/.test(text) ||
+        /\btutoring\b/.test(text) ||
+        /\btutor\b/.test(text);
+
+    return isBook || isOneOnOne;
+}
+
+
+// Quantity still available for sponsorship.
+// The SQL function returns remaining_quantity after
+// accounting for existing pledges.
+
+function getAvailableQuantity(need) {
+    const quantity = Number(
+        need.remaining_quantity ?? need.quantity ?? 1
+    );
+
+    if (!Number.isFinite(quantity)) return 1;
+
+    return Math.max(0, Math.floor(quantity));
+}
+
+
+// Price per book or tutoring hour.
+// The SQL function returns unit_price.
+
+function getNeedUnitPrice(need) {
+    const unitPrice = Number(need.unit_price);
+
+    if (Number.isFinite(unitPrice) && unitPrice > 0) {
+        return unitPrice;
+    }
+
+    const quantity = Number(need.quantity || 1);
+    const total = Number(need.expected_amount || 0);
+
+    if (quantity > 0 && total > 0) {
+        return total / quantity;
+    }
+
+    return total;
+}
+
 
 /* =====================================================
-   20. SELECT OR DESELECT A SUPPORT NEED
+   21. RENDER ONE SPONSOR SUPPORT NEED
+===================================================== */
+
+function renderSponsorNeed(n) {
+    const id = String(n.id);
+    const quantityBased = isQuantityNeed(n);
+
+    const requestedQuantity = Math.max(
+        1,
+        Number(n.quantity || 1)
+    );
+
+    const remainingQuantity = getAvailableQuantity(n);
+    const unitPrice = getNeedUnitPrice(n);
+
+    const selected = selectedNeeds.has(id);
+    const selection = selectedNeeds.get(id);
+
+    const selectedQuantity = selected
+        ? Number(selection.quantity || 1)
+        : 1;
+
+    const selectedAmount = selected
+        ? Number(selection.amount || 0)
+        : 0;
+
+    const fundedQuantity = Math.max(
+        0,
+        Number(n.pledged_quantity || 0)
+    );
+
+    const itemName = String(n.item_name || "").toLowerCase();
+
+   
+   const unitLabel =
+    /\b(data bundle|data bundles|bundles|internet|data)\b/.test(itemName)
+        ? "month(s)"
+        : /\b(book|books|textbook|textbooks)\b/.test(itemName)
+            ? "book(s)"
+            : /\b(one-on-one|one on one|tutoring|tuition)\b/.test(itemName)
+                ? "hour(s)"
+                : "item(s)";
+   
+   
+
+    const checkboxDisabled =
+        quantityBased && remainingQuantity < 1;
+
+    return `
+        <div class="need-row" id="sponsor-need-${escapeHTML(id)}">
+
+            <input
+                type="checkbox"
+                data-need-id="${escapeHTML(id)}"
+                ${selected ? "checked" : ""}
+                ${checkboxDisabled ? "disabled" : ""}
+                onchange="toggleNeed(this.dataset.needId, this.checked)"
+            >
+
+            <div class="need-details">
+
+                <strong>${escapeHTML(n.item_name)}</strong>
+
+                <p class="muted">
+                    ${escapeHTML(n.description || "")}
+                </p>
+
+                <p class="muted">
+                    Funding:
+                    ${escapeHTML(n.funding_status || "available")}
+                </p>
+
+                ${quantityBased ? `
+
+                    <div class="need-quantity-box">
+
+                        <div class="need-total-requested">
+                            Originally requested:
+                            ${requestedQuantity} ${unitLabel}
+                        </div>
+
+                        <p class="need-quantity-info">
+                            Already pledged:
+                            ${fundedQuantity} ${unitLabel}
+                        </p>
+
+                        <p class="need-quantity-info">
+                            Still available:
+                            <strong>${remainingQuantity} ${unitLabel}</strong>
+                        </p>
+
+                        <p class="need-quantity-info">
+                            Price per ${unitLabel.replace("(s)", "")}:
+                            <strong>${money(unitPrice)}</strong>
+                        </p>
+
+                        <label for="sponsor-quantity-${escapeHTML(id)}">
+                            Select number of ${unitLabel}
+                        </label>
+
+                        <input
+                            type="number"
+                            id="sponsor-quantity-${escapeHTML(id)}"
+                            min="1"
+                            max="${remainingQuantity}"
+                            step="1"
+                            value="${selectedQuantity}"
+                            ${selected ? "" : "disabled"}
+                            ${checkboxDisabled ? "disabled" : ""}
+                            onchange="changeSponsorQuantity(
+                                '${escapeHTML(id)}',
+                                this.value
+                            )"
+                        >
+
+                        <div class="need-subtotal"
+                             id="sponsor-subtotal-${escapeHTML(id)}">
+                            Selected total:
+                            ${money(selectedAmount)}
+                        </div>
+
+                    </div>
+
+                ` : `
+
+                    <p class="muted">
+                        Amount requested:
+                        <strong>${money(n.expected_amount)}</strong>
+                    </p>
+
+                `}
+
+            </div>
+
+            ${quantityBased ? `
+                <span class="amount">
+                    ${money(unitPrice)}<br>
+                    <small>per unit</small>
+                </span>
+            ` : `
+                <span class="amount">
+                    ${money(n.expected_amount)}
+                </span>
+            `}
+
+        </div>
+    `;
+}
+
+
+/* =====================================================
+   22. SELECT OR DESELECT A SUPPORT NEED
 ===================================================== */
 
 function toggleNeed(id, checked) {
     id = String(id);
 
+    const need = findSponsorNeed(id);
+
+    if (!need) return;
+
     if (checked) {
-        const checkbox = document.querySelector(
-            `input[data-need-id="${CSS.escape(id)}"]`
-        );
+        const quantityBased = isQuantityNeed(need);
 
-        const card = checkbox?.closest(".need-row");
-        const amountText = card?.querySelector(".amount")?.textContent || "";
-        const amount = Number(amountText.replace(/[^\d.]/g, ""));
+        if (quantityBased) {
+            const availableQuantity = getAvailableQuantity(need);
 
-        if (Number.isFinite(amount) && amount > 0) {
-            selectedNeeds.set(id, amount);
+            if (availableQuantity < 1) {
+                const checkbox = document.querySelector(
+                    `input[data-need-id="${CSS.escape(id)}"]`
+                );
+
+                if (checkbox) checkbox.checked = false;
+
+                message(
+                    "pledgeMessage",
+                    "This request has already been fully allocated.",
+                    "error"
+                );
+
+                return;
+            }
+
+            const unitPrice = getNeedUnitPrice(need);
+
+            selectedNeeds.set(id, {
+                quantity: 1,
+                unitPrice: unitPrice,
+                amount: unitPrice
+            });
+
         } else {
-            if (checkbox) checkbox.checked = false;
-            return;
+            const amount = Number(need.expected_amount || 0);
+
+            if (!Number.isFinite(amount) || amount <= 0) {
+                const checkbox = document.querySelector(
+                    `input[data-need-id="${CSS.escape(id)}"]`
+                );
+
+                if (checkbox) checkbox.checked = false;
+
+                return;
+            }
+
+            selectedNeeds.set(id, {
+                quantity: 1,
+                unitPrice: amount,
+                amount: amount
+            });
         }
+
     } else {
         selectedNeeds.delete(id);
     }
 
+    loadSponsorNeedsDisplay();
+}
+
+
+/* =====================================================
+   23. FIND A NEED IN THE CURRENT SPONSOR DISPLAY
+===================================================== */
+
+function findSponsorNeed(id) {
+    const row = document.getElementById("sponsor-need-" + id);
+
+    if (!row) return null;
+
+    const checkbox = row.querySelector("input[data-need-id]");
+
+    if (!checkbox) return null;
+
+    // Read the latest sponsor data retained from the RPC response.
+    return sponsorNeedsData.find(
+        need => String(need.id) === String(id)
+    ) || null;
+}
+
+
+// Store the most recent sponsor response for selection controls.
+let sponsorNeedsData = [];
+
+
+/* =====================================================
+   24. UPDATE A SELECTED QUANTITY
+===================================================== */
+
+function changeSponsorQuantity(id, value) {
+    id = String(id);
+
+    const need = findSponsorNeed(id);
+
+    if (!need || !isQuantityNeed(need)) return;
+
+    const availableQuantity = getAvailableQuantity(need);
+
+    let quantity = Number.parseInt(value, 10);
+
+    if (!Number.isInteger(quantity) || quantity < 1) {
+        quantity = 1;
+    }
+
+    if (quantity > availableQuantity) {
+        quantity = availableQuantity;
+    }
+
+    if (quantity < 1) {
+        selectedNeeds.delete(id);
+        loadSponsorNeedsDisplay();
+        return;
+    }
+
+    const unitPrice = getNeedUnitPrice(need);
+    const amount = quantity * unitPrice;
+
+    selectedNeeds.set(id, {
+        quantity: quantity,
+        unitPrice: unitPrice,
+        amount: amount
+    });
+
+    loadSponsorNeedsDisplay();
+}
+
+
+let expandedSponsorStudents = new Set();
+
+
+/* =====================================================
+   25. REFRESH DONOR DISPLAY - STUDENT DETAILS + SHOW NEEDS
+===================================================== */
+
+function loadSponsorNeedsDisplay() {
+    const container = document.getElementById("sponsorNeeds");
+
+    const groups = {};
+
+    sponsorNeedsData.forEach(n => {
+        if (!n.id) return;
+
+        const studentKey = String(n.student_code || n.id);
+
+        if (!groups[studentKey]) {
+            groups[studentKey] = {
+                code: n.student_code || "Not available",
+                firstName: n.student_first_name || "",
+                county: n.student_county || "",
+                needDescription: n.student_need_description || "",
+                needs: []
+            };
+        }
+
+        groups[studentKey].needs.push(n);
+    });
+
+    container.innerHTML = Object.entries(groups).map(([key, student], index) => {
+
+        const isExpanded = expandedSponsorStudents.has(key);
+
+        return `
+            <div class="card donor-student-card
+                        ${isExpanded ? "needs-expanded" : ""}"
+                 id="donor-student-${index}"
+                 data-student-key="${escapeHTML(key)}">
+
+                <div class="donor-student-header">
+
+                    <h3>
+                        ${student.firstName
+                            ? escapeHTML(student.firstName)
+                            : "Student"}
+                    </h3>
+
+                    <p>
+                        <strong>Student Code:</strong>
+                        ${escapeHTML(student.code)}
+                    </p>
+
+                    <p>
+                        <strong>County:</strong>
+                        ${student.county
+                            ? escapeHTML(student.county)
+                            : "Not provided"}
+                    </p>
+
+                    <div class="student-description">
+                        <strong>Student's Background and Needs:</strong>
+
+                        <p>
+                            ${student.needDescription
+                                ? escapeHTML(student.needDescription)
+                                : "No background description provided."}
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="show-needs-btn"
+                        onclick="toggleStudentNeeds(${index})">
+                        ${isExpanded ? "Hide Needs" : "Show Needs"}
+                    </button>
+
+                </div>
+
+                <div class="donor-student-needs">
+
+                    <h4>Support Needs</h4>
+
+                    ${student.needs.map(n => renderSponsorNeed(n)).join("")}
+
+                </div>
+
+            </div>
+        `;
+    }).join("");
+
     updateTotal();
 }
 
+
 /* =====================================================
-   21. UPDATE SPONSOR TOTAL
+   25B. TOGGLE STUDENT SUPPORT NEEDS
+===================================================== */
+
+function toggleStudentNeeds(index) {
+
+    const card = document.getElementById(`donor-student-${index}`);
+
+    if (!card) return;
+
+    const studentKey = card.dataset.studentKey;
+
+    if (expandedSponsorStudents.has(studentKey)) {
+        expandedSponsorStudents.delete(studentKey);
+    } else {
+        expandedSponsorStudents.add(studentKey);
+    }
+
+    const isExpanded = expandedSponsorStudents.has(studentKey);
+
+    card.classList.toggle("needs-expanded", isExpanded);
+
+    const button = card.querySelector(".show-needs-btn");
+
+    if (button) {
+        button.textContent = isExpanded ? "Hide Needs" : "Show Needs";
+    }
+}
+
+
+/* =====================================================
+   26. UPDATE SPONSOR TOTAL
 ===================================================== */
 
 function updateTotal() {
     let total = 0;
+    let selectedUnits = 0;
 
-    selectedNeeds.forEach(amount => {
-        total += amount;
+    selectedNeeds.forEach(selection => {
+        total += Number(selection.amount || 0);
+        selectedUnits += Number(selection.quantity || 1);
     });
 
     document.getElementById("selectedCount").textContent =
@@ -1416,10 +2678,17 @@ function updateTotal() {
 
     document.getElementById("pledgeButton").disabled =
         selectedNeeds.size === 0;
+
+    // Show both the number of selected requests and the quantity.
+    const countElement = document.getElementById("selectedCount");
+
+    countElement.title =
+        selectedUnits + " total units selected";
 }
 
+
 /* =====================================================
-   22. SUBMIT SPONSORSHIP PLEDGE
+   27. SUBMIT SPONSORSHIP PLEDGE WITH QUANTITIES
 ===================================================== */
 
 async function submitPledge() {
@@ -1435,18 +2704,32 @@ async function submitPledge() {
         return;
     }
 
+    // IMPORTANT:
+    // The updated SQL function expects JSONB objects:
+    // [
+    //   { "need_id": "UUID", "quantity": 2 },
+    //   { "need_id": "UUID", "quantity": 1 }
+    // ]
+    //
+    // This enables partial sponsorship of books and tutoring hours.
+
+    const selections = Array.from(selectedNeeds.entries()).map(
+        ([needId, selection]) => ({
+            need_id: needId,
+            quantity: Number(selection.quantity || 1)
+        })
+    );
+
     const button = document.getElementById("pledgeButton");
     button.disabled = true;
     button.textContent = "Submitting...";
 
     try {
-        const ids = Array.from(selectedNeeds.keys());
-
         const { data, error } = await foundationClient.rpc(
             "foundation_create_pledge",
             {
                 p_sponsor_name: name,
-                p_need_ids: ids
+                p_need_ids: selections
             }
         );
 
@@ -1459,7 +2742,7 @@ async function submitPledge() {
             "pledgeMessage",
             "Your pledge has been submitted successfully. Reference: " +
                 data +
-                ". The Foundation will follow up regarding payment.",
+                ". The selected quantities have been recorded. The Foundation will follow up regarding payment.",
             "success"
         );
 
@@ -1502,6 +2785,32 @@ foundationClient.auth.onAuthStateChange((event, session) => {
 restoreStudentSession();
 
 console.log("Smart Elimu Foundation application loaded successfully.");
+
+
+
+/* =====================================================
+   TOGGLE INDIVIDUAL STUDENT DETAILS
+===================================================== */
+
+function toggleStudentDetails(index) {
+
+    const card = document.getElementById(
+        `donor-student-${index}`
+    );
+
+    if (!card) return;
+
+    const isExpanded = card.classList.toggle("expanded");
+
+    const button = card.querySelector(".show-more-btn");
+
+    if (button) {
+        button.textContent = isExpanded
+            ? "Show less"
+            : "Show more";
+    }
+}
+
 
 </script>
 
