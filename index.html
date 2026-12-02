@@ -1227,29 +1227,34 @@ footer small {
     You can support different students in one pledge.
   </p>
 
-  <div class="notice">
-    A pledge is a declaration of intended support, not confirmation of payment.
-    Amounts are shown in Kenyan Shillings and approximate US Dollars. KSh is the official request currency.
-  </div>
+  
+  
+  
+<div class="notice">
+  Select one or more approved student support items. The total is calculated
+  automatically. You will enter this amount on the Paystack payment page.
+</div>
 
-  <div id="sponsorMessage"></div>
-  <div id="sponsorNeeds">Loading available educational needs...</div>
+<div id="sponsorMessage"></div>
+<div id="sponsorNeeds">Loading available educational needs...</div>
 
-  <div class="total-panel">
+<div class="total-panel">
+  <div>Selected requests: <strong id="selectedCount">0</strong></div>
+  <div class="total-value" id="selectedTotal">KSh 0.00</div>
 
-    <div>Selected items: <strong id="selectedCount">0</strong></div>
-    <div class="total-value" id="selectedTotal">KSh 0.00</div>
+  <label>Your Name</label>
+  <input id="sponsorName" placeholder="Enter your name" maxlength="150">
 
-    <label>Your Name</label>
-    <input id="sponsorName" placeholder="Enter your name" maxlength="150">
+  <button class="primary-btn" id="pledgeButton"
+          onclick="startFoundationPayment()" disabled>
+    Pay with Paystack
+  </button>
 
-    <button class="primary-btn" id="pledgeButton" onclick="submitPledge()" disabled>
-      Submit Sponsorship Pledge
-    </button>
+  <div id="pledgeMessage"></div>
+</div>
 
-    <div id="pledgeMessage"></div>
-  </div>
-
+  
+  
 </section>
 
 <footer>
@@ -1362,6 +1367,16 @@ let currentStudentProfile = { county: "", need_description: "" };
 let supportCatalogue = [];
 let selectedCatalogue = new Map();
 let catalogueLoading = false;
+
+
+
+const FOUNDATION_PAYSTACK_URL =
+    "https://paystack.shop/pay/-zx40xj39x";
+
+const FOUNDATION_PENDING_KEY =
+    "smart_elimu_foundation_pending_payment";
+
+
 
 /* =====================================================
    5. STUDENT REGISTRATION
@@ -2329,7 +2344,7 @@ function renderSponsorNeed(n) {
                         </div>
 
                         <p class="need-quantity-info">
-                            Already pledged:
+                            Already supported::
                             ${fundedQuantity} ${unitLabel}
                         </p>
 
@@ -2687,11 +2702,13 @@ function updateTotal() {
 }
 
 
+
+
 /* =====================================================
-   27. SUBMIT SPONSORSHIP PLEDGE WITH QUANTITIES
+   FOUNDATION DIRECT PAYSTACK PAYMENT
 ===================================================== */
 
-async function submitPledge() {
+function startFoundationPayment() {
     const name = document.getElementById("sponsorName").value.trim();
 
     if (name.length < 2) {
@@ -2700,67 +2717,290 @@ async function submitPledge() {
     }
 
     if (!selectedNeeds.size) {
-        message("pledgeMessage", "Select at least one support item.", "error");
+        message("pledgeMessage", "Please select at least one support item.", "error");
         return;
     }
 
-    // IMPORTANT:
-    // The updated SQL function expects JSONB objects:
-    // [
-    //   { "need_id": "UUID", "quantity": 2 },
-    //   { "need_id": "UUID", "quantity": 1 }
-    // ]
-    //
-    // This enables partial sponsorship of books and tutoring hours.
+    const items = [];
+    let total = 0;
 
-    const selections = Array.from(selectedNeeds.entries()).map(
-        ([needId, selection]) => ({
-            need_id: needId,
-            quantity: Number(selection.quantity || 1)
-        })
-    );
-
-    const button = document.getElementById("pledgeButton");
-    button.disabled = true;
-    button.textContent = "Submitting...";
-
-    try {
-        const { data, error } = await foundationClient.rpc(
-            "foundation_create_pledge",
-            {
-                p_sponsor_name: name,
-                p_need_ids: selections
-            }
+    for (const [needId, selection] of selectedNeeds.entries()) {
+        const need = sponsorNeedsData.find(
+            n => String(n.id) === String(needId)
         );
 
-        if (error) throw error;
+        if (!need) {
+            message("pledgeMessage", "A selected student request is no longer available. Refresh and try again.", "error");
+            return;
+        }
 
+        const quantity = Number(selection.quantity || 1);
+        const unitPrice = Number(selection.unitPrice || 0);
+        const amount = Number(selection.amount || 0);
+
+        if (
+            !Number.isInteger(quantity) ||
+            quantity < 1 ||
+            !Number.isFinite(unitPrice) ||
+            unitPrice <= 0 ||
+            !Number.isFinite(amount) ||
+            amount <= 0
+        ) {
+            message("pledgeMessage", "One of your selected items has invalid quantities or amounts.", "error");
+            return;
+        }
+
+        items.push({
+            need_id: String(needId),
+            item_name: need.item_name,
+            quantity: quantity,
+            unit_price: unitPrice,
+            amount: Number(amount.toFixed(2))
+        });
+
+        total += amount;
+    }
+
+    total = Number(total.toFixed(2));
+
+    if (total <= 0 || !Number.isFinite(total)) {
+        message("pledgeMessage", "Invalid payment total.", "error");
+        return;
+    }
+
+    const pending = {
+        sponsor_name: name,
+        items: items,
+        total_amount: total,
+        created_at: new Date().toISOString()
+    };
+
+    try {
+        localStorage.setItem(
+            FOUNDATION_PENDING_KEY,
+            JSON.stringify(pending)
+        );
+    } catch (error) {
+        console.error("Unable to save payment:", error);
+        message("pledgeMessage", "Unable to save your payment details in this browser.", "error");
+        return;
+    }
+
+    message(
+        "pledgeMessage",
+        "Redirecting to Paystack. Enter KSh " +
+        total.toLocaleString("en-KE", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) +
+        " as your payment amount.",
+        "success"
+    );
+
+    window.location.href = FOUNDATION_PAYSTACK_URL;
+}
+
+
+/* =====================================================
+   HANDLE PAYSTACK RETURN
+===================================================== */
+
+async function handleFoundationPaymentReturn() {
+    const params = new URLSearchParams(window.location.search);
+
+    const ref =
+        params.get("reference") ||
+        params.get("trxref");
+
+    if (!ref) return;
+
+    const pendingRaw = localStorage.getItem(
+        FOUNDATION_PENDING_KEY
+    );
+
+    if (!pendingRaw) {
+        message(
+            "pledgeMessage",
+            "Payment reference received, but saved payment details are missing. Reference: " + ref,
+            "error"
+        );
+        return;
+    }
+
+    let pending;
+
+    try {
+        pending = JSON.parse(pendingRaw);
+    } catch (error) {
+        message("pledgeMessage", "Saved payment details are corrupted. Please contact the Foundation.", "error");
+        return;
+    }
+
+    if (
+        !pending.sponsor_name ||
+        !Array.isArray(pending.items) ||
+        !pending.items.length ||
+        !Number.isFinite(Number(pending.total_amount))
+    ) {
+        message("pledgeMessage", "Saved payment information is incomplete.", "error");
+        return;
+    }
+
+    // Avoid processing the same reference twice in this browser.
+    const savedRef = localStorage.getItem(
+        FOUNDATION_PENDING_KEY + "_paid"
+    );
+
+    if (savedRef === ref) return;
+
+    const button = document.getElementById("pledgeButton");
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Recording payment...";
+    }
+
+    message(
+        "pledgeMessage",
+        "Recording your payment and student support selections..."
+    );
+
+    try {
+        // 1. CHECK WHETHER THIS REFERENCE ALREADY EXISTS.
+        const { data: existing, error: lookupError } =
+            await foundationClient
+                .from("foundation_payments")
+                .select("id")
+                .eq("transaction_reference", ref)
+                .maybeSingle();
+
+        if (lookupError) throw lookupError;
+
+        if (existing) {
+            localStorage.removeItem(FOUNDATION_PENDING_KEY);
+
+            message(
+                "pledgeMessage",
+                "This payment reference has already been recorded.",
+                "success"
+            );
+
+            cleanFoundationPaymentURL();
+            await loadSponsorNeeds();
+            return;
+        }
+
+        // 2. INSERT PAYMENT RECORD.
+        const { data: payment, error: paymentError } =
+            await foundationClient
+                .from("foundation_payments")
+                .insert({
+                    sponsor_name: pending.sponsor_name,
+                    amount_received: pending.total_amount,
+                    payment_method: "Paystack Shop",
+                    transaction_reference: ref,
+                    status: "success",
+                    currency: "KES",
+                    received_at: new Date().toISOString(),
+                    notes: "Foundation sponsor payment"
+                })
+                .select("id")
+                .single();
+
+        if (paymentError) throw paymentError;
+
+        // 3. PREPARE STUDENT SUPPORT ALLOCATIONS.
+        const paymentItems = pending.items.map(item => ({
+            payment_id: payment.id,
+            need_id: item.need_id,
+            item_name: item.item_name,
+            quantity: item.quantity,
+            unit_price: item.unit_price,
+            amount: item.amount
+        }));
+
+        // 4. INSERT ALL SELECTED STUDENT SUPPORT ITEMS.
+        const { error: itemsError } =
+            await foundationClient
+                .from("foundation_payment_items")
+                .insert(paymentItems);
+
+       if (itemsError) {
+    console.error("Payment items error:", itemsError);
+
+    throw new Error(
+        "Payment record was created, but student allocations failed. Contact the administrator with reference: " + ref
+    );
+}
+        // 5. SAVE PROCESSED REFERENCE.
+        localStorage.setItem(
+            FOUNDATION_PENDING_KEY + "_paid",
+            ref
+        );
+
+        // 6. CLEAR PENDING PAYMENT.
+        localStorage.removeItem(FOUNDATION_PENDING_KEY);
+
+        // 7. CLEAN URL.
+        cleanFoundationPaymentURL();
+
+        // 8. CLEAR SELECTIONS.
         selectedNeeds.clear();
-        updateTotal();
+
+        // 9. REFRESH AVAILABLE STUDENT NEEDS.
+        await loadSponsorNeeds();
 
         message(
             "pledgeMessage",
-            "Your pledge has been submitted successfully. Reference: " +
-                data +
-                ". The selected quantities have been recorded. The Foundation will follow up regarding payment.",
+            "Payment recorded successfully! Reference: " + ref +
+            ". Amount received: " + kesMoney(pending.total_amount) +
+            ". Thank you for supporting our students.",
             "success"
         );
 
-        await loadSponsorNeeds();
+        document.getElementById("sponsorName").value = "";
 
     } catch (error) {
-        console.error("Pledge submission error:", error);
+        console.error("Foundation payment recording error:", error);
 
         message(
             "pledgeMessage",
-            error.message || "Unable to submit your pledge.",
+            "Unable to complete payment recording: " +
+            (error.message || "Please contact the Foundation.") +
+            " Reference: " + ref,
             "error"
         );
+
+        // Pending data is intentionally retained for retry/recovery.
+
     } finally {
-        button.textContent = "Submit Sponsorship Pledge";
-        button.disabled = selectedNeeds.size === 0;
+        if (button) {
+            button.textContent = "Pay with Paystack";
+            button.disabled = selectedNeeds.size === 0;
+        }
     }
 }
+
+
+/* =====================================================
+   CLEAN PAYMENT REFERENCE FROM URL
+===================================================== */
+
+function cleanFoundationPaymentURL() {
+    const url = new URL(window.location.href);
+
+    url.searchParams.delete("reference");
+    url.searchParams.delete("trxref");
+
+    window.history.replaceState(
+        null,
+        "",
+        url.pathname + url.search + url.hash
+    );
+}
+
+
+
 
 /* =====================================================
    23. AUTHENTICATION LISTENER
@@ -2782,11 +3022,12 @@ foundationClient.auth.onAuthStateChange((event, session) => {
    24. INITIAL STARTUP
 ===================================================== */
 
-restoreStudentSession();
+(async function startFoundation() {
+    await handleFoundationPaymentReturn();
+    await restoreStudentSession();
+})();
 
 console.log("Smart Elimu Foundation application loaded successfully.");
-
-
 
 /* =====================================================
    TOGGLE INDIVIDUAL STUDENT DETAILS
