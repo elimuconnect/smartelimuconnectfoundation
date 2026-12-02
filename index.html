@@ -2200,13 +2200,6 @@ async function loadSponsorNeeds() {
         loadingNeeds = false;
     }
 }
-/* =====================================================
-   20. IDENTIFY QUANTITY-BASED DONOR NEEDS
-===================================================== */
-
-// Books/textbooks and one-on-one tutoring allow sponsors
-// to select a partial quantity of the student's request.
-
 function isQuantityNeed(need) {
     const itemName = String(need.item_name || "").toLowerCase();
     const description = String(need.description || "").toLowerCase();
@@ -2221,9 +2214,11 @@ function isQuantityNeed(need) {
         /\btutoring\b/.test(text) ||
         /\btutor\b/.test(text);
 
-    return isBook || isOneOnOne;
-}
+    const isDataBundle =
+        /\b(data bundle|data bundles|bundles|internet bundle|internet bundles)\b/.test(text);
 
+    return isBook || isOneOnOne || isDataBundle;
+}
 
 // Quantity still available for sponsorship.
 // The SQL function returns remaining_quantity after
@@ -2296,15 +2291,14 @@ function renderSponsorNeed(n) {
     const itemName = String(n.item_name || "").toLowerCase();
 
    
-   const unitLabel =
-    /\b(data bundle|data bundles|bundles|internet|data)\b/.test(itemName)
-        ? "month(s)"
+  const unitLabel =
+    /\b(data bundle|data bundles|bundles|internet bundle|internet bundles)\b/.test(itemName)
+        ? "bundle(s)"
         : /\b(book|books|textbook|textbooks)\b/.test(itemName)
             ? "book(s)"
             : /\b(one-on-one|one on one|tutoring|tuition)\b/.test(itemName)
                 ? "hour(s)"
                 : "item(s)";
-   
    
 
     const checkboxDisabled =
