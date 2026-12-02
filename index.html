@@ -1500,12 +1500,18 @@ footer small {
       <div id="myNeeds">Loading your support requests...</div>
     </div>
 
-    <div class="card">
-      <h3>My Elimu Connect Premium Access</h3>
-      <div id="myPremium"></div>
-    </div>
+   
+   
 
+<div class="card">
+  <h3>Donations Received</h3>
+  <p>Track the educational needs supported by donors.</p>
+  <div id="myDonations">
+    Loading donation history...
   </div>
+</div>
+   
+   
 </section>
 
 <!-- SPONSOR PORTAL -->
@@ -1542,7 +1548,7 @@ footer small {
 
 
 
-    
+  
 <div id="sponsorMessage"></div>
 <div id="sponsorNeeds">Loading available educational needs...</div>
 
@@ -1550,8 +1556,23 @@ footer small {
   <div>Selected requests: <strong id="selectedCount">0</strong></div>
   <div class="total-value" id="selectedTotal">KSh 0.00</div>
 
-  <label>Your Name</label>
-  <input id="sponsorName" placeholder="Enter your name" maxlength="150">
+  <label for="donorFirstName">First Name *</label>
+  <input
+    id="donorFirstName"
+    placeholder="Enter your first name"
+    maxlength="75"
+    autocomplete="given-name"
+    required
+  >
+
+  <label for="donorSecondName">Second Name *</label>
+  <input
+    id="donorSecondName"
+    placeholder="Enter your second name"
+    maxlength="75"
+    autocomplete="family-name"
+    required
+  >
 
   <button class="primary-btn" id="pledgeButton"
           onclick="startFoundationPayment()" disabled>
@@ -1561,7 +1582,6 @@ footer small {
   <div id="pledgeMessage"></div>
 </div>
 
-  
   
 </section>
 
@@ -1660,6 +1680,68 @@ function formatDate(value) {
         ? "Not available"
         : date.toLocaleDateString("en-KE");
 }
+
+
+
+
+
+function renderStudentDonations(donations) {
+    const container = document.getElementById("myDonations");
+    if (!container) return;
+
+    if (!Array.isArray(donations) || donations.length === 0) {
+        container.innerHTML = `
+            <p>No donations have been received for your listed needs yet.</p>
+        `;
+        return;
+    }
+
+    container.innerHTML = donations.map(d => {
+        const amount = Number(d.amount || 0);
+        const funded = Number(d.need_amount_funded || 0);
+        const remaining = Number(d.need_remaining_amount || 0);
+
+        return `
+            <div class="donation-history-item"
+                 style="border:1px solid #e5e7eb;padding:14px;
+                        border-radius:10px;margin-bottom:12px;">
+
+                <h4>${escapeHTML(d.item_name || "Educational support")}</h4>
+
+                <p><strong>Quantity donated:</strong>
+                    ${Number(d.quantity || 0)}
+                </p>
+
+                <p><strong>Donation amount:</strong>
+                    ${kesMoney(amount)}
+                </p>
+
+                <p><strong>Date received:</strong>
+                    ${d.received_at ? formatDate(d.received_at) : "Not available"}
+                </p>
+
+                <p><strong>Donor:</strong>
+                    ${escapeHTML(d.sponsor_name || "Anonymous")}
+                </p>
+
+                <p><strong>Total funded for this need:</strong>
+                    ${kesMoney(funded)}
+                </p>
+
+                <p><strong>Remaining balance:</strong>
+                    ${kesMoney(remaining)}
+                </p>
+
+                <p><strong>Funding status:</strong>
+                    ${escapeHTML(d.funding_status || "Processing")}
+                </p>
+            </div>
+        `;
+    }).join("");
+}
+
+
+
 
 /* =====================================================
    3. NAVIGATION
@@ -1962,25 +2044,10 @@ function renderStudentDashboard(data) {
     const premiumActive =
         p.is_active === true && s.account_status === "active";
 
-    document.getElementById("myPremium").innerHTML = `
-        <p><strong>Access status:</strong> ${premiumActive ? "Active" : "Not currently active"}</p>
-        <p><strong>Start:</strong> ${escapeHTML(formatDate(p.starts_at))}</p>
-        <p><strong>Expiry:</strong> ${escapeHTML(formatDate(p.expires_at))}</p>
-        <p><strong>Your confirmation:</strong>
-            ${
-                p.working_confirmation === true
-                    ? "Working"
-                    : p.working_confirmation === false
-                        ? "Not working"
-                        : "Not yet confirmed"
-            }
-        </p>
+  
 
-        ${premiumActive ? `
-            <button class="primary-btn" onclick="confirmPremium(true)">Premium is working</button>
-            <button class="gold-btn" onclick="confirmPremium(false)">Report a problem</button>
-        ` : ""}
-    `;
+renderStudentDonations(data.donations || []);
+
 }
 
 /* =====================================================
@@ -3023,18 +3090,26 @@ function updateTotal() {
 
 
 
-
 /* =====================================================
    FOUNDATION DIRECT PAYSTACK PAYMENT
 ===================================================== */
 
 function startFoundationPayment() {
-    const name = document.getElementById("sponsorName").value.trim();
 
-    if (name.length < 2) {
-        message("pledgeMessage", "Please enter your name.", "error");
+    // Collect donor names
+    const firstName = document.getElementById("donorFirstName").value.trim();
+    const secondName = document.getElementById("donorSecondName").value.trim();
+
+    if (firstName.length < 2 || secondName.length < 2) {
+        message(
+            "pledgeMessage",
+            "Please enter your first and second names.",
+            "error"
+        );
         return;
     }
+
+    const name = `${firstName} ${secondName}`;
 
     if (!selectedNeeds.size) {
         message("pledgeMessage", "Please select at least one support item.", "error");
@@ -3045,12 +3120,17 @@ function startFoundationPayment() {
     let total = 0;
 
     for (const [needId, selection] of selectedNeeds.entries()) {
+
         const need = sponsorNeedsData.find(
             n => String(n.id) === String(needId)
         );
 
         if (!need) {
-            message("pledgeMessage", "A selected student request is no longer available. Refresh and try again.", "error");
+            message(
+                "pledgeMessage",
+                "A selected student request is no longer available. Refresh and try again.",
+                "error"
+            );
             return;
         }
 
@@ -3066,7 +3146,11 @@ function startFoundationPayment() {
             !Number.isFinite(amount) ||
             amount <= 0
         ) {
-            message("pledgeMessage", "One of your selected items has invalid quantities or amounts.", "error");
+            message(
+                "pledgeMessage",
+                "One of your selected items has invalid quantities or amounts.",
+                "error"
+            );
             return;
         }
 
@@ -3088,7 +3172,10 @@ function startFoundationPayment() {
         return;
     }
 
+    // Save donor details and selected support items
     const pending = {
+        donor_first_name: firstName,
+        donor_second_name: secondName,
         sponsor_name: name,
         items: items,
         total_amount: total,
@@ -3102,7 +3189,11 @@ function startFoundationPayment() {
         );
     } catch (error) {
         console.error("Unable to save payment:", error);
-        message("pledgeMessage", "Unable to save your payment details in this browser.", "error");
+        message(
+            "pledgeMessage",
+            "Unable to save your payment details in this browser.",
+            "error"
+        );
         return;
     }
 
@@ -3121,6 +3212,7 @@ function startFoundationPayment() {
 }
 
 
+
 /* =====================================================
    HANDLE PAYSTACK RETURN
 ===================================================== */
@@ -3134,9 +3226,7 @@ async function handleFoundationPaymentReturn() {
 
     if (!ref) return;
 
-    const pendingRaw = localStorage.getItem(
-        FOUNDATION_PENDING_KEY
-    );
+    const pendingRaw = localStorage.getItem(FOUNDATION_PENDING_KEY);
 
     if (!pendingRaw) {
         message(
@@ -3152,17 +3242,28 @@ async function handleFoundationPaymentReturn() {
     try {
         pending = JSON.parse(pendingRaw);
     } catch (error) {
-        message("pledgeMessage", "Saved payment details are corrupted. Please contact the Foundation.", "error");
+        message(
+            "pledgeMessage",
+            "Saved payment details are corrupted. Please contact the Foundation.",
+            "error"
+        );
         return;
     }
 
+    // Validate saved donor and payment information.
     if (
+        !pending.donor_first_name ||
+        !pending.donor_second_name ||
         !pending.sponsor_name ||
         !Array.isArray(pending.items) ||
         !pending.items.length ||
         !Number.isFinite(Number(pending.total_amount))
     ) {
-        message("pledgeMessage", "Saved payment information is incomplete.", "error");
+        message(
+            "pledgeMessage",
+            "Saved payment information is incomplete. Please contact the Foundation.",
+            "error"
+        );
         return;
     }
 
@@ -3210,12 +3311,14 @@ async function handleFoundationPaymentReturn() {
             return;
         }
 
-        // 2. INSERT PAYMENT RECORD.
+        // 2. INSERT PAYMENT RECORD INCLUDING DONOR NAMES.
         const { data: payment, error: paymentError } =
             await foundationClient
                 .from("foundation_payments")
                 .insert({
                     sponsor_name: pending.sponsor_name,
+                    donor_first_name: pending.donor_first_name,
+                    donor_second_name: pending.donor_second_name,
                     amount_received: pending.total_amount,
                     payment_method: "Paystack Shop",
                     transaction_reference: ref,
@@ -3245,13 +3348,14 @@ async function handleFoundationPaymentReturn() {
                 .from("foundation_payment_items")
                 .insert(paymentItems);
 
-       if (itemsError) {
-    console.error("Payment items error:", itemsError);
+        if (itemsError) {
+            console.error("Payment items error:", itemsError);
 
-    throw new Error(
-        "Payment record was created, but student allocations failed. Contact the administrator with reference: " + ref
-    );
-}
+            throw new Error(
+                "Payment record was created, but student allocations failed. Contact the administrator with reference: " + ref
+            );
+        }
+
         // 5. SAVE PROCESSED REFERENCE.
         localStorage.setItem(
             FOUNDATION_PENDING_KEY + "_paid",
@@ -3267,18 +3371,24 @@ async function handleFoundationPaymentReturn() {
         // 8. CLEAR SELECTIONS.
         selectedNeeds.clear();
 
-        // 9. REFRESH AVAILABLE STUDENT NEEDS.
+        // 9. CLEAR DONOR NAME FIELDS.
+        const firstNameInput = document.getElementById("donorFirstName");
+        const secondNameInput = document.getElementById("donorSecondName");
+
+        if (firstNameInput) firstNameInput.value = "";
+        if (secondNameInput) secondNameInput.value = "";
+
+        // 10. REFRESH AVAILABLE STUDENT NEEDS.
         await loadSponsorNeeds();
 
         message(
             "pledgeMessage",
             "Payment recorded successfully! Reference: " + ref +
             ". Amount received: " + kesMoney(pending.total_amount) +
-            ". Thank you for supporting our students.",
+            ". Thank you, " + pending.sponsor_name +
+            ", for supporting our students.",
             "success"
         );
-
-        document.getElementById("sponsorName").value = "";
 
     } catch (error) {
         console.error("Foundation payment recording error:", error);
@@ -3291,7 +3401,7 @@ async function handleFoundationPaymentReturn() {
             "error"
         );
 
-        // Pending data is intentionally retained for retry/recovery.
+        // Pending data is intentionally retained for recovery.
 
     } finally {
         if (button) {
@@ -3300,6 +3410,8 @@ async function handleFoundationPaymentReturn() {
         }
     }
 }
+
+
 
 
 /* =====================================================
