@@ -1394,6 +1394,16 @@ footer small {
 
       <label>Email Address</label>
       <input id="regEmail" type="email" placeholder="Enter email">
+	  
+	   <label>Phone Number</label>
+<input
+  id="regPhone"
+  type="tel"
+  placeholder="e.g. 0712345678"
+  maxlength="20"
+  autocomplete="tel"
+  required
+>
 
       <label>County Where You Live</label>
       <input id="regCounty" type="text" placeholder="e.g. Mombasa, Kisumu, Nairobi" maxlength="80" required>
@@ -1416,6 +1426,8 @@ footer small {
 
       <label>Email Address</label>
       <input id="loginEmail" type="email" placeholder="Enter email">
+	  
+	 
 
       <label>Password</label>
       <input id="loginPassword" type="password" placeholder="Enter password">
@@ -1583,6 +1595,94 @@ footer small {
 </div>
 
   
+  
+
+<!-- DONOR DONATION HISTORY -->
+<div class="card" id="donorHistorySection" style="margin-top:25px;">
+
+    <h3>My Donation History</h3>
+
+    <p>
+        Track your contributions to Smart Elimu Foundation.
+        Enter the same first and second names you provided
+        when making your donations.
+    </p>
+
+    <div style="
+        background:#f5f8fc;
+        border:1px solid #e2e8f0;
+        border-radius:10px;
+        padding:15px;
+        margin:15px 0;
+    ">
+        <label for="historyFirstName">
+            First Name *
+        </label>
+
+        <input
+            type="text"
+            id="historyFirstName"
+            placeholder="Enter your first name"
+            maxlength="75"
+            autocomplete="given-name"
+            required
+        >
+
+        <label for="historySecondName">
+            Second Name *
+        </label>
+
+        <input
+            type="text"
+            id="historySecondName"
+            placeholder="Enter your second name"
+            maxlength="75"
+            autocomplete="family-name"
+            required
+        >
+
+        <button
+            type="button"
+            class="primary-btn"
+            id="findDonationsButton"
+            onclick="findMyDonations()"
+            style="width:100%;margin-top:15px;"
+        >
+            View My Donations
+        </button>
+    </div>
+
+    <div id="donorHistoryMessage" aria-live="polite"></div>
+
+    <!-- DONATION RESULTS -->
+    <div
+        id="donorHistoryResults"
+        style="display:none;margin-top:20px;"
+    >
+
+        <!-- DONATION SUMMARY -->
+        <div id="donorHistorySummary"></div>
+
+        <!-- PAYMENT RECORDS AND SUPPORTED ITEMS -->
+        <div id="donorHistoryList"></div>
+
+    </div>
+
+    <p style="
+        font-size:12px;
+        color:#777;
+        margin-top:15px;
+    ">
+        Your donation history displays successful payments
+        recorded under the names you entered.
+    </p>
+
+</div>
+
+  
+  
+  
+  
 </section>
 
 
@@ -1683,8 +1783,6 @@ function formatDate(value) {
 
 
 
-
-
 function renderStudentDonations(donations) {
     const container = document.getElementById("myDonations");
     if (!container) return;
@@ -1701,6 +1799,10 @@ function renderStudentDonations(donations) {
         const funded = Number(d.need_amount_funded || 0);
         const remaining = Number(d.need_remaining_amount || 0);
 
+        // Donation allocation: 75% student support, 25% operations
+        const studentSupport = Math.round(amount * 0.75 * 100) / 100;
+        const foundationOperations = amount - studentSupport;
+
         return `
             <div class="donation-history-item"
                  style="border:1px solid #e5e7eb;padding:14px;
@@ -1712,9 +1814,55 @@ function renderStudentDonations(donations) {
                     ${Number(d.quantity || 0)}
                 </p>
 
-                <p><strong>Donation amount:</strong>
+                <p><strong>Total donation:</strong>
                     ${kesMoney(amount)}
                 </p>
+
+                <div style="
+                    background:#f0fdf4;
+                    border:1px solid #bbf7d0;
+                    border-radius:8px;
+                    padding:14px;
+                    margin:14px 0;
+                ">
+                    <h4 style="margin-top:0;color:#166534;">
+                        How Your Donation Is Allocated
+                    </h4>
+
+                    <p style="margin-bottom:5px;">
+                        <strong>75% (3/4) – Direct Student Support:</strong>
+                    </p>
+
+                    <p style="
+                        font-size:20px;
+                        font-weight:bold;
+                        color:#15803d;
+                        margin-top:0;
+                    ">
+                        ${kesMoney(studentSupport)}
+                    </p>
+
+                    <hr style="border:0;border-top:1px solid #bbf7d0;">
+
+                    <p style="margin-bottom:5px;">
+                        <strong>25% (1/4) – Foundation Operations:</strong>
+                    </p>
+
+                    <p style="
+                        font-size:20px;
+                        font-weight:bold;
+                        color:#92400e;
+                        margin-top:0;
+                    ">
+                        ${kesMoney(foundationOperations)}
+                    </p>
+
+                    <small style="color:#555;line-height:1.6;">
+                        The remaining 25% supports the running,
+                        administration and long-term sustainability
+                        of Smart Elimu Foundation.
+                    </small>
+                </div>
 
                 <p><strong>Date received:</strong>
                     ${d.received_at ? formatDate(d.received_at) : "Not available"}
@@ -1739,6 +1887,7 @@ function renderStudentDonations(donations) {
         `;
     }).join("");
 }
+
 
 
 
@@ -1776,13 +1925,15 @@ let supportCatalogue = [];
 let selectedCatalogue = new Map();
 let catalogueLoading = false;
 
-
+let currentStudentShareLink = "";
 
 const FOUNDATION_PAYSTACK_URL =
     "https://paystack.shop/pay/-zx40xj39x";
 
 const FOUNDATION_PENDING_KEY =
     "smart_elimu_foundation_pending_payment";
+
+
 
 
 
@@ -1793,15 +1944,22 @@ const FOUNDATION_PENDING_KEY =
 async function registerStudent() {
     const name = document.getElementById("regName").value.trim();
     const email = document.getElementById("regEmail").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
     const county = document.getElementById("regCounty").value.trim();
     const needDescription = document.getElementById("regNeedDescription").value.trim();
     const password = document.getElementById("regPassword").value;
 
-    if (name.length < 2 || !email || password.length < 8 ||
-        county.length < 2 || needDescription.length < 30) {
+    if (
+        name.length < 2 ||
+        !email ||
+        !phone ||
+        password.length < 8 ||
+        county.length < 2 ||
+        needDescription.length < 30
+    ) {
         message(
             "registerMessage",
-            "Enter your full name, valid email, county, a hardship statement of at least 30 characters and a password of at least 8 characters.",
+            "Enter your full name, valid email, phone number, county, a hardship statement of at least 30 characters and a password of at least 8 characters.",
             "error"
         );
         return;
@@ -1817,6 +1975,7 @@ async function registerStudent() {
             options: {
                 data: {
                     full_name: name,
+                    phone_number: phone,
                     county: county,
                     need_description: needDescription
                 }
@@ -1848,6 +2007,9 @@ async function registerStudent() {
         setButtonLoading(button, false, "Register");
     }
 }
+
+
+
 
 /* =====================================================
    6. STUDENT LOGIN
@@ -2032,6 +2194,12 @@ function renderStudentDashboard(data) {
     document.getElementById("welcomeName").textContent =
         "Welcome, " + s.full_name;
 
+    currentStudentShareLink =
+        window.location.origin +
+        window.location.pathname +
+        "?student=" + encodeURIComponent(s.student_code) +
+        "#sponsor";
+
     document.getElementById("studentInfo").innerHTML = `
         <p><strong>Student Code:</strong> ${escapeHTML(s.student_code)}</p>
         <p><strong>Name:</strong> ${escapeHTML(s.full_name)}</p>
@@ -2039,16 +2207,29 @@ function renderStudentDashboard(data) {
         <p><strong>County:</strong> ${escapeHTML(currentStudentProfile.county || s.county || "Not provided")}</p>
         <p><strong>Why I need support:</strong><br>${escapeHTML(currentStudentProfile.need_description || s.need_description || "Not provided")}</p>
         <p><strong>Account:</strong> ${escapeHTML(s.account_status)}</p>
+
+        <hr>
+
+        <p><strong>My Fundraising Link:</strong></p>
+        <input
+            type="text"
+            value="${escapeHTML(currentStudentShareLink)}"
+            readonly
+            style="width:100%; padding:10px; margin-bottom:10px;"
+        >
+
+        <button type="button" class="primary-btn"
+            onclick="shareStudentFundraisingLink()">
+            Share My Fundraising Link
+        </button>
     `;
 
     const premiumActive =
         p.is_active === true && s.account_status === "active";
 
-  
-
-renderStudentDonations(data.donations || []);
-
+    renderStudentDonations(data.donations || []);
 }
+
 
 /* =====================================================
    11. LOAD OFFICIAL SUPPORT CATALOGUE
@@ -2946,7 +3127,26 @@ function loadSponsorNeedsDisplay() {
 
     const groups = {};
 
-    sponsorNeedsData.forEach(n => {
+const targetStudentCode =
+    new URLSearchParams(window.location.search).get("student");
+
+const visibleNeeds = targetStudentCode
+    ? sponsorNeedsData.filter(
+        n => String(n.student_code) === String(targetStudentCode)
+    )
+    : sponsorNeedsData;
+
+if (targetStudentCode && visibleNeeds.length === 0) {
+    container.innerHTML = `
+        <div class="notice">
+            This student's requests are not currently published or available for sponsorship.
+        </div>
+    `;
+    updateTotal();
+    return;
+}
+
+visibleNeeds.forEach(n => {
         if (!n.id) return;
 
         const studentKey = String(n.student_code || n.id);
@@ -2967,6 +3167,10 @@ function loadSponsorNeedsDisplay() {
     container.innerHTML = Object.entries(groups).map(([key, student], index) => {
 
         const isExpanded = expandedSponsorStudents.has(key);
+		
+		if (targetStudentCode && String(student.code) === String(targetStudentCode)) {
+    expandedSponsorStudents.add(key);
+}
 
         return `
             <div class="card donor-student-card
@@ -3450,13 +3654,360 @@ foundationClient.auth.onAuthStateChange((event, session) => {
     }
 });
 
+
+
+
+
+
+
+
+async function findMyDonations() {
+    const firstNameInput = document.getElementById("historyFirstName");
+    const secondNameInput = document.getElementById("historySecondName");
+    const message = document.getElementById("donorHistoryMessage");
+    const results = document.getElementById("donorHistoryResults");
+    const summary = document.getElementById("donorHistorySummary");
+    const list = document.getElementById("donorHistoryList");
+    const button = document.getElementById("findDonationsButton");
+
+    const firstName = firstNameInput.value.trim();
+    const secondName = secondNameInput.value.trim();
+
+    // Hide previous results
+    results.style.display = "none";
+    summary.innerHTML = "";
+    list.innerHTML = "";
+    message.innerHTML = "";
+
+    if (firstName.length < 2 || secondName.length < 2) {
+        message.innerHTML =
+            '<p style="color:red;">Please enter your first name and second name.</p>';
+        return;
+    }
+
+    if (!window.foundationClient) {
+        message.innerHTML =
+            '<p style="color:red;">Connection error. Please refresh and try again.</p>';
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Searching...";
+    message.innerHTML = "<p>Searching for your donation records...</p>";
+
+    try {
+        // Retrieve successful payments
+        const { data: payments, error: paymentError } =
+            await foundationClient
+                .from("foundation_payments")
+                .select(`
+                    id,
+                    donor_first_name,
+                    donor_second_name,
+                    sponsor_name,
+                    amount_received,
+                    payment_method,
+                    transaction_reference,
+                    received_at,
+                    status,
+                    currency
+                `)
+                .ilike("donor_first_name", firstName)
+                .ilike("donor_second_name", secondName)
+                .eq("status", "success")
+                .order("received_at", { ascending: false });
+
+        if (paymentError) throw paymentError;
+
+        if (!payments || payments.length === 0) {
+            message.innerHTML = `
+                <p style="color:#b45309;">
+                    No successful donations were found using those names.
+                    Please check the spelling and try again.
+                </p>`;
+            return;
+        }
+
+        // Retrieve items separately for each payment
+        const itemResults = await Promise.all(
+            payments.map(async payment => {
+
+                const { data, error } =
+                    await foundationClient.rpc(
+                        "foundation_get_donation_items",
+                        {
+                            p_payment_id: payment.id,
+                            p_first_name: firstName,
+                            p_second_name: secondName
+                        }
+                    );
+
+                if (error) {
+                    console.error(
+                        "Item retrieval error:",
+                        payment.id,
+                        error
+                    );
+                    throw error;
+                }
+
+                console.log(
+                    "PAYMENT:",
+                    payment.id,
+                    "ITEMS:",
+                    data
+                );
+
+                return (data || []).map(item => ({
+                    ...item,
+                    payment_id: payment.id
+                }));
+            })
+        );
+
+        // Combine items from all payments
+        const items = itemResults.flat();
+
+        console.log("ALL RETRIEVED ITEMS:", items);
+
+        // Currency formatting
+        const money = (amount, currency = "KES") => {
+            const value = Number(amount || 0);
+
+            return `${currency === "USD" ? "$" : "KSh "}${value.toLocaleString(
+                "en-KE",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            )}`;
+        };
+
+        // Protect displayed database values
+        const escapeHTML = value =>
+            String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+
+        // Calculate total donations
+        const totalDonated = payments.reduce(
+            (total, payment) =>
+                total + Number(payment.amount_received || 0),
+            0
+        );
+
+        // Donation summary
+        summary.innerHTML = `
+            <div style="
+                background:#e8f5e9;
+                padding:18px;
+                border-radius:10px;
+                margin-bottom:18px;
+            ">
+                <h3 style="margin-top:0;">Donation Summary</h3>
+
+                <p>
+                    <strong>Donor:</strong>
+                    ${escapeHTML(firstName)} ${escapeHTML(secondName)}
+                </p>
+
+                <p>
+                    <strong>Successful donations:</strong>
+                    ${payments.length}
+                </p>
+
+                <h2 style="color:#16803c;margin-bottom:0;">
+                    ${money(totalDonated)}
+                </h2>
+
+                <small>Total amount recorded as received</small>
+            </div>
+        `;
+
+        // Display each payment and its supported items
+        list.innerHTML = payments.map(payment => {
+
+            const paymentItems = items.filter(
+                item => item.payment_id === payment.id
+            );
+
+            const currency = payment.currency || "KES";
+
+            const date = payment.received_at
+                ? new Date(payment.received_at).toLocaleString("en-KE", {
+                    dateStyle: "medium",
+                    timeStyle: "short"
+                })
+                : "Date unavailable";
+
+            // Display supported items
+            const itemHTML = paymentItems.length
+                ? paymentItems.map(item => `
+                    <div style="
+                        padding:12px 0;
+                        border-bottom:1px solid #eee;
+                    ">
+                        <strong>
+                            ${escapeHTML(item.item_name)}
+                        </strong>
+
+                        <div style="margin-top:5px;">
+                            <small>
+                                Quantity:
+                                ${Number(item.quantity || 1)}
+                            </small>
+                        </div>
+
+                        <div>
+                            <small>
+                                Unit price:
+                                ${money(item.unit_price, currency)}
+                            </small>
+                        </div>
+
+                        <div style="
+                            margin-top:5px;
+                            font-weight:bold;
+                            color:#16803c;
+                        ">
+                            Item total:
+                            ${money(item.amount, currency)}
+                        </div>
+                    </div>
+                `).join("")
+                : `
+                    <p style="color:#b45309;">
+                        Item details are not available for this payment.
+                    </p>
+                `;
+
+            return `
+                <div style="
+                    border:1px solid #ddd;
+                    border-radius:10px;
+                    padding:16px;
+                    margin-bottom:15px;
+                    background:#fff;
+                ">
+
+                    <div style="
+                        display:flex;
+                        justify-content:space-between;
+                        flex-wrap:wrap;
+                        gap:10px;
+                    ">
+                        <strong style="font-size:18px;">
+                            ${money(payment.amount_received, currency)}
+                        </strong>
+
+                        <span style="
+                            color:green;
+                            font-weight:bold;
+                        ">
+                            ✓ Successful
+                        </span>
+                    </div>
+
+                    <p>
+                        <strong>Date:</strong>
+                        ${escapeHTML(date)}
+                    </p>
+
+                    <p>
+                        <strong>Payment method:</strong>
+                        ${escapeHTML(payment.payment_method || "Paystack")}
+                    </p>
+
+                    <p style="word-break:break-all;">
+                        <strong>Reference:</strong>
+                        ${escapeHTML(payment.transaction_reference || "Not available")}
+                    </p>
+
+                    <hr>
+
+                    <h4 style="margin-bottom:8px;">
+                        Supported Items (${paymentItems.length})
+                    </h4>
+
+                    ${itemHTML}
+
+                </div>
+            `;
+        }).join("");
+
+        message.innerHTML = `
+            <p style="color:green;">
+                Your donation records were found successfully.
+            </p>
+        `;
+
+        results.style.display = "block";
+
+    } catch (error) {
+        console.error("Donation history error:", error);
+
+        message.innerHTML = `
+            <p style="color:red;">
+                Unable to retrieve donation history.
+                Please try again later.
+            </p>
+        `;
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "View My Donations";
+    }
+}
+
+
+
+
+
+async function shareStudentFundraisingLink() {
+    if (!currentStudentShareLink) return;
+
+    try {
+        if (navigator.share) {
+            await navigator.share({
+                title: "Support My Education",
+                text: "Please visit my Smart Elimu Foundation fundraising page and consider supporting my educational needs.",
+                url: currentStudentShareLink
+            });
+        } else {
+            await navigator.clipboard.writeText(currentStudentShareLink);
+            alert("Your fundraising link has been copied. You can now share it.");
+        }
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            console.error("Sharing error:", error);
+            alert("Unable to share the link. Please copy it manually.");
+        }
+    }
+}
+
+
+
+
 /* =====================================================
    24. INITIAL STARTUP
 ===================================================== */
 
 (async function startFoundation() {
     await handleFoundationPaymentReturn();
-    await restoreStudentSession();
+
+    const params = new URLSearchParams(window.location.search);
+    const studentCode = params.get("student");
+
+    if (studentCode) {
+        showSection("sponsor");
+        await loadSponsorNeeds();
+    } else {
+        await restoreStudentSession();
+    }
 })();
 
 console.log("Smart Elimu Foundation application loaded successfully.");
