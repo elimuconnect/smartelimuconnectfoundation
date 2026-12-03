@@ -2836,7 +2836,25 @@ function getNeedUnitPrice(need) {
 
 function renderSponsorNeed(n) {
     const id = String(n.id);
-    const quantityBased = isQuantityNeed(n);
+
+    const itemName = String(n.item_name || "").toLowerCase();
+
+    // These eight items must always be fixed-price selections
+    const fixedPriceItems = [
+        "laptop (good refurbished)",
+        "tablet",
+        "complete student stationery package",
+        "rechargeable study lamp",
+        "home study chair",
+        "study table / desk",
+        "basic solar charging kit",
+        "power bank (20,000 mah)"
+    ];
+
+    const isFixedPriceItem = fixedPriceItems.includes(itemName);
+
+    const quantityBased =
+        !isFixedPriceItem && isQuantityNeed(n);
 
     const requestedQuantity = Math.max(
         1,
@@ -2862,18 +2880,14 @@ function renderSponsorNeed(n) {
         Number(n.pledged_quantity || 0)
     );
 
-    const itemName = String(n.item_name || "").toLowerCase();
-
-   
-  const unitLabel =
-    /\b(data bundle|data bundles|bundles|internet bundle|internet bundles)\b/.test(itemName)
-        ? "bundle(s)"
-        : /\b(book|books|textbook|textbooks)\b/.test(itemName)
-            ? "book(s)"
-            : /\b(one-on-one|one on one|tutoring|tuition)\b/.test(itemName)
-                ? "hour(s)"
-                : "item(s)";
-   
+    const unitLabel =
+        /\b(data bundle|data bundles|bundles|internet bundle|internet bundles)\b/.test(itemName)
+            ? "bundle(s)"
+            : /\b(book|books|textbook|textbooks)\b/.test(itemName)
+                ? "book(s)"
+                : /\b(one-on-one|one on one|tutoring|tuition)\b/.test(itemName)
+                    ? "hour(s)"
+                    : "item(s)";
 
     const checkboxDisabled =
         quantityBased && remainingQuantity < 1;
@@ -2912,7 +2926,7 @@ function renderSponsorNeed(n) {
                         </div>
 
                         <p class="need-quantity-info">
-                            Already supported::
+                            Already supported:
                             ${fundedQuantity} ${unitLabel}
                         </p>
 
@@ -2938,7 +2952,6 @@ function renderSponsorNeed(n) {
                             step="1"
                             value="${selectedQuantity}"
                             ${selected ? "" : "disabled"}
-                            ${checkboxDisabled ? "disabled" : ""}
                             onchange="changeSponsorQuantity(
                                 '${escapeHTML(id)}',
                                 this.value
@@ -2964,16 +2977,9 @@ function renderSponsorNeed(n) {
 
             </div>
 
-            ${quantityBased ? `
-                <span class="amount">
-                    ${money(unitPrice)}<br>
-                    <small>per unit</small>
-                </span>
-            ` : `
-                <span class="amount">
-                    ${money(n.expected_amount)}
-                </span>
-            `}
+            <span class="amount">
+                ${money(n.expected_amount)}
+            </span>
 
         </div>
     `;
