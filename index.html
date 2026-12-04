@@ -1783,24 +1783,34 @@ function formatDate(value) {
 
 
 
+
+
+
 function renderStudentDonations(donations) {
     const container = document.getElementById("myDonations");
     if (!container) return;
 
-    if (!Array.isArray(donations) || donations.length === 0) {
+    // Only show donations confirmed by an administrator
+    const approvedDonations = (Array.isArray(donations) ? donations : [])
+        .filter(d => d.admin_status === "confirmed");
+
+    if (approvedDonations.length === 0) {
         container.innerHTML = `
-            <p>No donations have been received for your listed needs yet.</p>
+            <p>
+                No administrator-confirmed donations are available yet.
+                Please check again later.
+            </p>
         `;
         return;
     }
 
-    container.innerHTML = donations.map(d => {
+    container.innerHTML = approvedDonations.map(d => {
         const amount = Number(d.amount || 0);
         const funded = Number(d.need_amount_funded || 0);
         const remaining = Number(d.need_remaining_amount || 0);
 
-        // Donation allocation: 75% student support, 25% operations
-        const studentSupport = Math.round(amount * 0.75 * 100) / 100;
+        // Your foundation allocation: 2/3 student support, 1/3 operations
+        const studentSupport = Math.round(amount * (2 / 3) * 100) / 100;
         const foundationOperations = amount - studentSupport;
 
         return `
@@ -1829,38 +1839,24 @@ function renderStudentDonations(donations) {
                         How Your Donation Is Allocated
                     </h4>
 
-                    <p style="margin-bottom:5px;">
-                        <strong>75% (3/4) – Direct Student Support:</strong>
-                    </p>
+                    <p><strong>2/3 – Direct Student Support:</strong></p>
 
-                    <p style="
-                        font-size:20px;
-                        font-weight:bold;
-                        color:#15803d;
-                        margin-top:0;
-                    ">
+                    <p style="font-size:20px;font-weight:bold;color:#15803d;">
                         ${kesMoney(studentSupport)}
                     </p>
 
                     <hr style="border:0;border-top:1px solid #bbf7d0;">
 
-                    <p style="margin-bottom:5px;">
-                        <strong>25% (1/4) – Foundation Operations:</strong>
-                    </p>
+                    <p><strong>1/3 – Foundation Operations:</strong></p>
 
-                    <p style="
-                        font-size:20px;
-                        font-weight:bold;
-                        color:#92400e;
-                        margin-top:0;
-                    ">
+                    <p style="font-size:20px;font-weight:bold;color:#92400e;">
                         ${kesMoney(foundationOperations)}
                     </p>
 
                     <small style="color:#555;line-height:1.6;">
-                        The remaining 25% supports the running,
-                        administration and long-term sustainability
-                        of Smart Elimu Foundation.
+                        The remaining one-third supports the administration,
+                        running and long-term sustainability of
+                        Smart Elimu Foundation.
                     </small>
                 </div>
 
@@ -1880,13 +1876,19 @@ function renderStudentDonations(donations) {
                     ${kesMoney(remaining)}
                 </p>
 
-                <p><strong>Funding status:</strong>
+                <p>
+                    <strong>Funding status:</strong>
                     ${escapeHTML(d.funding_status || "Processing")}
+                </p>
+
+                <p style="color:#15803d;font-weight:bold;">
+                    ✓ Confirmed by Smart Elimu Foundation
                 </p>
             </div>
         `;
     }).join("");
 }
+
 
 
 
@@ -3664,9 +3666,6 @@ foundationClient.auth.onAuthStateChange((event, session) => {
 
 
 
-
-
-
 async function findMyDonations() {
     const firstNameInput = document.getElementById("historyFirstName");
     const secondNameInput = document.getElementById("historySecondName");
@@ -3675,6 +3674,12 @@ async function findMyDonations() {
     const summary = document.getElementById("donorHistorySummary");
     const list = document.getElementById("donorHistoryList");
     const button = document.getElementById("findDonationsButton");
+
+    if (!firstNameInput || !secondNameInput || !message ||
+        !results || !summary || !list || !button) {
+        console.error("Donor history elements are missing.");
+        return;
+    }
 
     const firstName = firstNameInput.value.trim();
     const secondName = secondNameInput.value.trim();
@@ -3686,23 +3691,35 @@ async function findMyDonations() {
     message.innerHTML = "";
 
     if (firstName.length < 2 || secondName.length < 2) {
-        message.innerHTML =
-            '<p style="color:red;">Please enter your first name and second name.</p>';
+        message.innerHTML = `
+            <p style="color:red;">
+                Please enter your first name and second name.
+            </p>
+        `;
         return;
     }
 
     if (!window.foundationClient) {
-        message.innerHTML =
-            '<p style="color:red;">Connection error. Please refresh and try again.</p>';
+        message.innerHTML = `
+            <p style="color:red;">
+                Connection error. Please refresh and try again.
+            </p>
+        `;
         return;
     }
 
     button.disabled = true;
     button.textContent = "Searching...";
-    message.innerHTML = "<p>Searching for your donation records...</p>";
+    message.innerHTML = `
+        <p>Searching for your confirmed donation records...</p>
+    `;
 
     try {
-        // Retrieve successful payments
+
+        // ============================================
+        // 1. RETRIEVE ADMIN-CONFIRMED PAYMENTS ONLY
+        // ============================================
+
         const { data: payments, error: paymentError } =
             await foundationClient
                 .from("foundation_payments")
@@ -3716,25 +3733,52 @@ async function findMyDonations() {
                     transaction_reference,
                     received_at,
                     status,
-                    currency
+                    currency,
+                    admin_status,
+                    admin_confirmed_at
                 `)
                 .ilike("donor_first_name", firstName)
                 .ilike("donor_second_name", secondName)
                 .eq("status", "success")
-                .order("received_at", { ascending: false });
+                .eq("admin_status", "confirmed")
+                .order("admin_confirmed_at", { ascending: false });
 
         if (paymentError) throw paymentError;
 
+        // ============================================
+        // 2. HANDLE NO CONFIRMED DONATIONS
+        // ============================================
+
         if (!payments || payments.length === 0) {
+
             message.innerHTML = `
-                <p style="color:#b45309;">
-                    No successful donations were found using those names.
-                    Please check the spelling and try again.
-                </p>`;
+                <div style="
+                    background:#fff7ed;
+                    border:1px solid #fed7aa;
+                    padding:15px;
+                    border-radius:8px;
+                    color:#9a3412;
+                ">
+                    <strong>No confirmed donations found.</strong>
+
+                    <p style="margin-bottom:0;">
+                        No administrator-confirmed donations were found
+                        using the names provided.
+
+                        If you have already made a payment, it may still
+                        be awaiting verification by Smart Elimu Foundation.
+                        Please check again later.
+                    </p>
+                </div>
+            `;
+
             return;
         }
 
-        // Retrieve items separately for each payment
+        // ============================================
+        // 3. RETRIEVE ITEMS FOR EACH CONFIRMED PAYMENT
+        // ============================================
+
         const itemResults = await Promise.all(
             payments.map(async payment => {
 
@@ -3754,15 +3798,9 @@ async function findMyDonations() {
                         payment.id,
                         error
                     );
+
                     throw error;
                 }
-
-                console.log(
-                    "PAYMENT:",
-                    payment.id,
-                    "ITEMS:",
-                    data
-                );
 
                 return (data || []).map(item => ({
                     ...item,
@@ -3771,12 +3809,15 @@ async function findMyDonations() {
             })
         );
 
-        // Combine items from all payments
         const items = itemResults.flat();
 
-        console.log("ALL RETRIEVED ITEMS:", items);
+        console.log("CONFIRMED PAYMENTS:", payments);
+        console.log("CONFIRMED DONATION ITEMS:", items);
 
-        // Currency formatting
+        // ============================================
+        // 4. CURRENCY FORMATTING
+        // ============================================
+
         const money = (amount, currency = "KES") => {
             const value = Number(amount || 0);
 
@@ -3789,7 +3830,10 @@ async function findMyDonations() {
             )}`;
         };
 
-        // Protect displayed database values
+        // ============================================
+        // 5. PROTECT DISPLAYED DATABASE VALUES
+        // ============================================
+
         const escapeHTML = value =>
             String(value ?? "").replace(/[&<>"']/g, char => ({
                 "&": "&amp;",
@@ -3799,42 +3843,71 @@ async function findMyDonations() {
                 "'": "&#039;"
             })[char]);
 
-        // Calculate total donations
+        // ============================================
+        // 6. CALCULATE CONFIRMED DONATION TOTAL
+        // ============================================
+
         const totalDonated = payments.reduce(
             (total, payment) =>
                 total + Number(payment.amount_received || 0),
             0
         );
 
-        // Donation summary
+        // ============================================
+        // 7. DONOR SUMMARY
+        // ============================================
+
         summary.innerHTML = `
             <div style="
                 background:#e8f5e9;
+                border:1px solid #bbf7d0;
                 padding:18px;
                 border-radius:10px;
                 margin-bottom:18px;
             ">
-                <h3 style="margin-top:0;">Donation Summary</h3>
+
+                <h3 style="margin-top:0;">
+                    Confirmed Donation Summary
+                </h3>
 
                 <p>
                     <strong>Donor:</strong>
-                    ${escapeHTML(firstName)} ${escapeHTML(secondName)}
+                    ${escapeHTML(firstName)}
+                    ${escapeHTML(secondName)}
                 </p>
 
                 <p>
-                    <strong>Successful donations:</strong>
+                    <strong>Confirmed donations:</strong>
                     ${payments.length}
                 </p>
 
-                <h2 style="color:#16803c;margin-bottom:0;">
+                <h2 style="
+                    color:#16803c;
+                    margin-bottom:0;
+                ">
                     ${money(totalDonated)}
                 </h2>
 
-                <small>Total amount recorded as received</small>
+                <small>
+                    Total amount confirmed by Smart Elimu Foundation
+                </small>
+
+                <p style="
+                    color:#166534;
+                    font-weight:bold;
+                    margin-bottom:0;
+                ">
+                    ✓ All displayed payments have been
+                    confirmed by the Foundation administrator.
+                </p>
+
             </div>
         `;
 
-        // Display each payment and its supported items
+        // ============================================
+        // 8. DISPLAY CONFIRMED PAYMENTS AND ITEMS
+        // ============================================
+
         list.innerHTML = payments.map(payment => {
 
             const paymentItems = items.filter(
@@ -3844,21 +3917,39 @@ async function findMyDonations() {
             const currency = payment.currency || "KES";
 
             const date = payment.received_at
-                ? new Date(payment.received_at).toLocaleString("en-KE", {
-                    dateStyle: "medium",
-                    timeStyle: "short"
-                })
+                ? new Date(payment.received_at).toLocaleString(
+                    "en-KE",
+                    {
+                        dateStyle: "medium",
+                        timeStyle: "short"
+                    }
+                )
                 : "Date unavailable";
 
-            // Display supported items
+            const confirmationDate = payment.admin_confirmed_at
+                ? new Date(payment.admin_confirmed_at).toLocaleString(
+                    "en-KE",
+                    {
+                        dateStyle: "medium",
+                        timeStyle: "short"
+                    }
+                )
+                : "Confirmed";
+
+            // ========================================
+            // SUPPORTED ITEMS
+            // ========================================
+
             const itemHTML = paymentItems.length
+
                 ? paymentItems.map(item => `
                     <div style="
                         padding:12px 0;
                         border-bottom:1px solid #eee;
                     ">
+
                         <strong>
-                            ${escapeHTML(item.item_name)}
+                            ${escapeHTML(item.item_name || "Educational support")}
                         </strong>
 
                         <div style="margin-top:5px;">
@@ -3883,13 +3974,19 @@ async function findMyDonations() {
                             Item total:
                             ${money(item.amount, currency)}
                         </div>
+
                     </div>
                 `).join("")
+
                 : `
                     <p style="color:#b45309;">
                         Item details are not available for this payment.
                     </p>
                 `;
+
+            // ========================================
+            // PAYMENT CARD
+            // ========================================
 
             return `
                 <div style="
@@ -3903,24 +4000,36 @@ async function findMyDonations() {
                     <div style="
                         display:flex;
                         justify-content:space-between;
+                        align-items:center;
                         flex-wrap:wrap;
                         gap:10px;
                     ">
-                        <strong style="font-size:18px;">
+
+                        <strong style="font-size:20px;">
                             ${money(payment.amount_received, currency)}
                         </strong>
 
                         <span style="
-                            color:green;
+                            color:#15803d;
+                            background:#dcfce7;
+                            padding:6px 12px;
+                            border-radius:20px;
+                            font-size:13px;
                             font-weight:bold;
                         ">
-                            ✓ Successful
+                            ✓ Admin Confirmed
                         </span>
+
                     </div>
 
                     <p>
-                        <strong>Date:</strong>
+                        <strong>Date received:</strong>
                         ${escapeHTML(date)}
+                    </p>
+
+                    <p>
+                        <strong>Date confirmed:</strong>
+                        ${escapeHTML(confirmationDate)}
                     </p>
 
                     <p>
@@ -3930,7 +4039,9 @@ async function findMyDonations() {
 
                     <p style="word-break:break-all;">
                         <strong>Reference:</strong>
-                        ${escapeHTML(payment.transaction_reference || "Not available")}
+                        ${escapeHTML(
+                            payment.transaction_reference || "Not available"
+                        )}
                     </p>
 
                     <hr>
@@ -3941,33 +4052,64 @@ async function findMyDonations() {
 
                     ${itemHTML}
 
+                    <div style="
+                        background:#f0fdf4;
+                        border-radius:7px;
+                        padding:10px;
+                        margin-top:12px;
+                    ">
+                        <small style="color:#166534;">
+                            This donation has been verified and
+                            confirmed by Smart Elimu Foundation.
+                        </small>
+                    </div>
+
                 </div>
             `;
+
         }).join("");
 
+        // ============================================
+        // 9. SUCCESS MESSAGE
+        // ============================================
+
         message.innerHTML = `
-            <p style="color:green;">
-                Your donation records were found successfully.
+            <p style="color:#15803d;font-weight:bold;">
+                ✓ Your confirmed donation records were
+                retrieved successfully.
             </p>
         `;
 
         results.style.display = "block";
 
     } catch (error) {
+
         console.error("Donation history error:", error);
 
         message.innerHTML = `
-            <p style="color:red;">
-                Unable to retrieve donation history.
-                Please try again later.
-            </p>
+            <div style="
+                background:#fef2f2;
+                border:1px solid #fecaca;
+                padding:12px;
+                border-radius:8px;
+                color:#b91c1c;
+            ">
+                <strong>Unable to retrieve donation history.</strong>
+
+                <p style="margin-bottom:0;">
+                    Please try again later.
+                </p>
+            </div>
         `;
 
     } finally {
+
         button.disabled = false;
         button.textContent = "View My Donations";
+
     }
 }
+
 
 
 
