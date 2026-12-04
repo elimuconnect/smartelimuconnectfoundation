@@ -1042,6 +1042,81 @@ footer small {
 }
 
 
+
+
+/* DESKTOP NAVIGATION */
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* MOBILE MENU HIDDEN ON DESKTOP */
+.mobile-menu {
+  display: none;
+  position: relative;
+}
+
+.menu-dots {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 32px;
+  cursor: pointer;
+  padding: 5px 12px;
+}
+
+.mobile-menu-dropdown {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 45px;
+  min-width: 200px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.mobile-menu-dropdown.show {
+  display: block;
+}
+
+.mobile-menu-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  background: white;
+  color: #123456;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.mobile-menu-dropdown button:hover {
+  background: #f0f3f8;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 768px) {
+  .main-nav {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: block;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+	
 </style>
 
 </head>
@@ -1060,6 +1135,23 @@ footer small {
     <button class="gold-btn" onclick="showSection('sponsor')">Support a Student</button>
 	<button class="outline-btn" onclick="showSection('beneficiaries')">Our Beneficiaries</button>
   </nav>
+
+
+<!-- MOBILE THREE-DOT MENU -->
+<div class="mobile-menu">
+  <button class="menu-dots" onclick="toggleMobileMenu()" aria-label="Open navigation menu">
+    &#8942;
+  </button>
+
+  <div class="mobile-menu-dropdown" id="mobileMenuDropdown">
+    <button onclick="mobileNavigate('home')">Home</button>
+    <button onclick="mobileNavigate('student')">Student Portal</button>
+    <button onclick="mobileNavigate('sponsor')">Support a Student</button>
+    <button onclick="mobileNavigate('beneficiaries')">Our Beneficiaries</button>
+  </div>
+</div>
+
+	
 </header>
 
 <!-- HOME -->
@@ -4394,6 +4486,30 @@ function toggleStudentDetails(index) {
 
 
 
+
+function toggleMobileMenu() {
+  document.getElementById("mobileMenuDropdown")
+    .classList.toggle("show");
+}
+
+function mobileNavigate(section) {
+  showSection(section);
+
+  document.getElementById("mobileMenuDropdown")
+    .classList.remove("show");
+}
+
+/* Close menu when clicking outside */
+document.addEventListener("click", function(event) {
+  const menu = document.querySelector(".mobile-menu");
+  const dropdown = document.getElementById("mobileMenuDropdown");
+
+  if (menu && !menu.contains(event.target)) {
+    dropdown.classList.remove("show");
+  }
+});
+
+	
 
 (async function startFoundation() {
     await loadSponsorshipLeaderboard();
