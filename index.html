@@ -1028,6 +1028,7 @@ footer small {
     opacity: 0.9;
 }
 
+
 .foundation-home-logo {
   width: 100%;
   height: auto;
@@ -1040,7 +1041,7 @@ footer small {
   margin: 0 auto;
 }
 
-	
+
 </style>
 
 </head>
@@ -1057,6 +1058,7 @@ footer small {
     <button class="outline-btn" onclick="showSection('home')">Home</button>
     <button class="outline-btn" onclick="showSection('student')">Student Portal</button>
     <button class="gold-btn" onclick="showSection('sponsor')">Support a Student</button>
+	<button class="outline-btn" onclick="showSection('beneficiaries')">Our Beneficiaries</button>
   </nav>
 </header>
 
@@ -1067,7 +1069,7 @@ footer small {
 <section id="home">
 
 <div class="foundation-home-logo"></div>
-	
+
   <div class="hero">
     <h1>Every Student Deserves a Chance</h1>
     <p>
@@ -1087,6 +1089,7 @@ footer small {
   </div>
 
   <div class="container">
+  
 
     <!-- ABOUT THE FOUNDATION -->
     <div class="card">
@@ -1317,19 +1320,19 @@ footer small {
         </p>
       </div>
 
-      <h3>Example of a KSh 15,000 Donation</h3>
+      <h3>Example of a KSh 20,000 Donation</h3>
 
       <div class="student-card">
         <p>
-          <strong>Total donation:</strong> KSh 15,000
+          <strong>Total donation:</strong> KSh 20,000
         </p>
         <p>
           <strong>Direct student support (⅔):</strong>
-          KSh 10,000
+          KSh 13,400
         </p>
         <p>
           <strong>Foundation operations (⅓):</strong>
-          KSh 5,000
+          KSh 6,600
         </p>
       </div>
 
@@ -1396,8 +1399,13 @@ footer small {
 
 <section id="student" class="container hidden">
 
+
+
   <h2 class="section-title">Student Portal</h2>
   <p class="muted">Register or access your Smart Elimu Foundation account.</p>
+
+
+
 
   <div id="studentAuth" class="grid">
 
@@ -1541,6 +1549,48 @@ footer small {
    
 </section>
 
+
+
+
+
+
+
+<!-- =====================================================
+     OUR BENEFICIARIES
+===================================================== -->
+
+<section id="beneficiaries" class="hidden">
+
+    <div class="container">
+
+        <div class="card">
+            <h2 class="section-title">
+                Our Beneficiaries
+            </h2>
+
+            <p class="muted">
+                Meet the students who have received educational
+                support through Smart Elimu Foundation.
+                See the total confirmed sponsorship received
+                and the first names of their supporters.
+            </p>
+
+            <div id="beneficiariesList">
+                Loading beneficiaries...
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+
+
+
+
+
+
 <!-- SPONSOR PORTAL -->
 
 <section id="sponsor" class="container hidden">
@@ -1552,6 +1602,10 @@ footer small {
   Browse approved educational needs and select one or more items
   to support students. You can support different students in one donation.
 </p>
+
+
+
+
 
 <div class="notice">
   <strong>Please read our donation allocation policy.</strong>
@@ -1797,6 +1851,143 @@ function formatDate(value) {
 }
 
 
+/* =====================================================
+   4. OUR BENEFICIARIES
+===================================================== */
+
+// Show only the first name for privacy.
+function leaderboardFirstName(value) {
+    const name = String(value || "").trim();
+
+    if (!name) return "Anonymous";
+
+    return name.split(/\s+/)[0];
+}
+
+
+// Render beneficiaries.
+function renderSponsorshipLeaderboard(records) {
+
+    const container = document.getElementById("beneficiariesList");
+
+    if (!container) return;
+
+    const data = (Array.isArray(records) ? records : [])
+        .slice()
+        .sort((a, b) =>
+            Number(b.total_sponsored || 0) -
+            Number(a.total_sponsored || 0)
+        );
+
+    if (!data.length) {
+        container.innerHTML = `
+            <div class="notice">
+                No confirmed student sponsorships are available yet.
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = data.map((student, index) => {
+
+        const studentName = escapeHTML(
+            leaderboardFirstName(student.student_name)
+        );
+
+        const studentCode = escapeHTML(
+            student.student_code || "Not available"
+        );
+
+        const donorNames = String(student.donor_names || "")
+            .split(",")
+            .map(name => leaderboardFirstName(name))
+            .filter(Boolean);
+
+        const uniqueDonors = [...new Set(donorNames)];
+
+        const donorsDisplay = uniqueDonors.length
+            ? uniqueDonors.map(name => escapeHTML(name)).join(", ")
+            : "Anonymous";
+
+        return `
+            <div class="leaderboard-item"
+                 style="
+                    border:1px solid #e5e7eb;
+                    border-radius:10px;
+                    padding:15px;
+                    margin-bottom:12px;
+                    background:#fff;
+                 ">
+
+                <div style="
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                    gap:10px;
+                    flex-wrap:wrap;
+                ">
+                    <h4 style="margin:0;">
+                        ${index + 1}. ${studentName}
+                    </h4>
+
+                    <strong style="color:#15803d;">
+                        ${kesMoney(student.total_sponsored)}
+                    </strong>
+                </div>
+
+                <p style="margin:8px 0;">
+                    <strong>Student Code:</strong>
+                    ${studentCode}
+                </p>
+
+                <p style="margin:8px 0;">
+                    <strong>Donor(s):</strong>
+                    ${donorsDisplay}
+                </p>
+
+                <p style="margin:8px 0 0;color:#64748b;font-size:13px;">
+                    ${Number(student.donor_count || 0)}
+                    confirmed donor name(s)
+                </p>
+
+            </div>
+        `;
+    }).join("");
+}
+
+
+// Load beneficiaries from Supabase.
+async function loadSponsorshipLeaderboard() {
+
+    const container = document.getElementById("beneficiariesList");
+
+    if (!container) return;
+
+    container.textContent = "Loading confirmed beneficiaries...";
+
+    try {
+
+        const { data, error } = await foundationClient.rpc(
+            "foundation_public_sponsorship_leaderboard"
+        );
+
+        if (error) throw error;
+
+        renderSponsorshipLeaderboard(data || []);
+
+    } catch (error) {
+
+        console.error("Beneficiaries loading error:", error);
+
+        container.innerHTML = `
+            <div class="notice error">
+                Unable to load beneficiaries.
+                Please refresh the page and try again.
+            </div>
+        `;
+    }
+}
+
 
 
 
@@ -1907,27 +2098,50 @@ function renderStudentDonations(donations) {
 
 
 
-
-
 /* =====================================================
    3. NAVIGATION
 ===================================================== */
 
 function showSection(section) {
-    const sections = ["home", "student", "sponsor"];
+
+    const sections = [
+        "home",
+        "student",
+        "sponsor",
+        "beneficiaries"
+    ];
 
     if (!sections.includes(section)) return;
 
     sections.forEach(id => {
-        document.getElementById(id)
-            .classList.toggle("hidden", id !== section);
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.classList.toggle(
+                "hidden",
+                id !== section
+            );
+        }
     });
 
-    if (section === "sponsor") loadSponsorNeeds();
-    if (section === "student") restoreStudentSession();
+    if (section === "sponsor") {
+        loadSponsorNeeds();
+    }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (section === "student") {
+        restoreStudentSession();
+    }
+
+    if (section === "beneficiaries") {
+        loadSponsorshipLeaderboard();
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
 }
+
 
 /* =====================================================
    4. APPLICATION STATE
@@ -4156,26 +4370,6 @@ async function shareStudentFundraisingLink() {
 
 
 /* =====================================================
-   24. INITIAL STARTUP
-===================================================== */
-
-(async function startFoundation() {
-    await handleFoundationPaymentReturn();
-
-    const params = new URLSearchParams(window.location.search);
-    const studentCode = params.get("student");
-
-    if (studentCode) {
-        showSection("sponsor");
-        await loadSponsorNeeds();
-    } else {
-        await restoreStudentSession();
-    }
-})();
-
-console.log("Smart Elimu Foundation application loaded successfully.");
-
-/* =====================================================
    TOGGLE INDIVIDUAL STUDENT DETAILS
 ===================================================== */
 
@@ -4197,6 +4391,29 @@ function toggleStudentDetails(index) {
             : "Show more";
     }
 }
+
+
+
+
+(async function startFoundation() {
+    await loadSponsorshipLeaderboard();
+
+    await handleFoundationPaymentReturn();
+
+    const params = new URLSearchParams(window.location.search);
+    const studentCode = params.get("student");
+
+    if (studentCode) {
+        showSection("sponsor");
+        await loadSponsorNeeds();
+    } else {
+        await restoreStudentSession();
+    }
+})();
+
+
+console.log("Smart Elimu Foundation application loaded successfully.");
+
 
 
 </script>
