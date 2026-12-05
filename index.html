@@ -1589,7 +1589,7 @@ footer small {
 
   <div id="studentAuth" class="grid">
 
-    <div class="card">
+   <div class="card" id="studentRegisterCard">
       <h3>Create Student Account</h3>
 
       <label>Full Name</label>
@@ -1624,7 +1624,7 @@ footer small {
       <div id="registerMessage"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="studentLoginCard">
       <h3>Student Login</h3>
 
       <label>Email Address</label>
@@ -2348,6 +2348,14 @@ const FOUNDATION_PENDING_KEY =
 
 
 
+
+
+
+
+
+
+
+
 /* =====================================================
    5. STUDENT REGISTRATION
 ===================================================== */
@@ -2395,21 +2403,23 @@ async function registerStudent() {
 
         if (error) throw error;
 
-        if (data.session) {
-            message(
-                "registerMessage",
-                "Registration successful. Loading your student account...",
-                "success"
-            );
+if (data.session) {
 
-            await loadStudentDashboard();
-        } else {
-            message(
-                "registerMessage",
-                "Registration received. Verify your email using the link sent to your inbox, then log in.",
-                "success"
-            );
-        }
+    updateStudentAuthView("login");
+
+    await loadStudentDashboard();
+
+} else {
+
+    updateStudentAuthView("login");
+
+    message(
+        "loginMessage",
+        "Registration successful! Verify your email using the link sent to your inbox, then log in.",
+        "success"
+    );
+}
+
 
     } catch (error) {
         console.error("Student registration error:", error);
@@ -2463,25 +2473,44 @@ async function loginStudent() {
 ===================================================== */
 
 async function restoreStudentSession() {
+
     try {
-        const { data, error } = await foundationClient.auth.getSession();
+
+        const { data, error } =
+            await foundationClient.auth.getSession();
+
         if (error) throw error;
 
         if (data.session) {
+
             await loadStudentDashboard();
+
         } else {
-            document.getElementById("studentDashboard").classList.add("hidden");
-            document.getElementById("studentAuth").classList.remove("hidden");
+
+            document.getElementById("studentDashboard")
+                .classList.add("hidden");
+
+            document.getElementById("studentAuth")
+                .classList.remove("hidden");
+
+            const savedMode = localStorage.getItem(
+                "foundationStudentAuthMode"
+            );
+
+            updateStudentAuthView(
+                savedMode === "login" ? "login" : "register"
+            );
         }
+
     } catch (error) {
+
         console.error("Session restoration error:", error);
+
     }
 }
-
 /* =====================================================
    8. STUDENT LOGOUT
 ===================================================== */
-
 async function logoutStudent() {
     try {
         const { error } = await foundationClient.auth.signOut();
@@ -2493,6 +2522,8 @@ async function logoutStudent() {
         document.getElementById("studentDashboard").classList.add("hidden");
         document.getElementById("studentAuth").classList.remove("hidden");
 
+        updateStudentAuthView("login");
+
         message("loginMessage", "You have logged out successfully.", "success");
 
     } catch (error) {
@@ -2500,6 +2531,28 @@ async function logoutStudent() {
         alert(error.message || "Unable to log out.");
     }
 }
+
+
+
+
+/* =====================================================
+   STUDENT REGISTRATION / LOGIN VISIBILITY
+===================================================== */
+
+function updateStudentAuthView(mode) {
+
+    const registerCard = document.getElementById("studentRegisterCard");
+    const loginCard = document.getElementById("studentLoginCard");
+
+    if (!registerCard || !loginCard) return;
+
+    registerCard.style.display = mode === "register" ? "block" : "none";
+    loginCard.style.display = mode === "login" ? "block" : "none";
+
+    localStorage.setItem("foundationStudentAuthMode", mode);
+}
+
+
 
 /* =====================================================
    9. LOAD STUDENT DASHBOARD
