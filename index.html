@@ -1051,9 +1051,14 @@ footer small {
   gap: 10px;
 }
 
-/* MOBILE MENU HIDDEN ON DESKTOP */
+
+/* =========================================
+   MOBILE THREE-DOT NAVIGATION
+========================================= */
+
+/* Completely hidden on desktop */
 .mobile-menu {
-  display: none;
+  display: none !important;
   position: relative;
 }
 
@@ -1064,18 +1069,25 @@ footer small {
   font-size: 32px;
   cursor: pointer;
   padding: 5px 12px;
+  line-height: 1;
+  border-radius: 6px;
 }
 
+.menu-dots:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+/* Dropdown menu */
 .mobile-menu-dropdown {
   display: none;
   position: absolute;
+  top: calc(100% + 8px);
   right: 0;
-  top: 45px;
-  min-width: 200px;
+  min-width: 210px;
   background: white;
   border-radius: 10px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-  z-index: 9999;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+  z-index: 99999;
   overflow: hidden;
 }
 
@@ -1086,36 +1098,46 @@ footer small {
 .mobile-menu-dropdown button {
   display: block;
   width: 100%;
-  padding: 13px 16px;
+  padding: 14px 16px;
   border: none;
+  border-bottom: 1px solid #eeeeee;
   background: white;
   color: #123456;
   text-align: left;
   cursor: pointer;
   font-size: 14px;
+  font-weight: 600;
+}
+
+.mobile-menu-dropdown button:last-child {
+  border-bottom: none;
 }
 
 .mobile-menu-dropdown button:hover {
   background: #f0f3f8;
 }
 
-/* MOBILE RESPONSIVENESS */
-@media (max-width: 768px) {
-  .main-nav {
-    display: none;
-  }
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
 
-  .mobile-menu {
-    display: block;
-  }
+@media (max-width: 768px) {
 
   header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    position: relative;
+  }
+
+  header nav {
+    display: none !important;
+  }
+
+  .mobile-menu {
+    display: block !important;
   }
 }
-
 	
 </style>
 
@@ -1124,34 +1146,65 @@ footer small {
 <body>
 
 <header>
+
   <div class="brand">
     SMART ELIMU FOUNDATION
     <small>An initiative of Smart Elimu Connect Limited</small>
   </div>
 
-  <nav>
-    <button class="outline-btn" onclick="showSection('home')">Home</button>
-    <button class="outline-btn" onclick="showSection('student')">Student Portal</button>
-    <button class="gold-btn" onclick="showSection('sponsor')">Support a Student</button>
-	<button class="outline-btn" onclick="showSection('beneficiaries')">Our Beneficiaries</button>
+  <!-- DESKTOP NAVIGATION -->
+  <nav class="main-nav">
+    <button class="outline-btn" onclick="showSection('home')">
+      Home
+    </button>
+
+    <button class="outline-btn" onclick="showSection('student')">
+      Student Portal
+    </button>
+
+    <button class="gold-btn" onclick="showSection('sponsor')">
+      Support a Student
+    </button>
+
+    <button class="outline-btn" onclick="showSection('beneficiaries')">
+      Our Beneficiaries
+    </button>
   </nav>
 
+  <!-- MOBILE THREE-DOT NAVIGATION -->
+  <div class="mobile-menu">
 
-<!-- MOBILE THREE-DOT MENU -->
-<div class="mobile-menu">
-  <button class="menu-dots" onclick="toggleMobileMenu()" aria-label="Open navigation menu">
-    &#8942;
-  </button>
+    <button
+      class="menu-dots"
+      onclick="toggleMobileMenu(event)"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="mobileMenuDropdown">
+      &#8942;
+    </button>
 
-  <div class="mobile-menu-dropdown" id="mobileMenuDropdown">
-    <button onclick="mobileNavigate('home')">Home</button>
-    <button onclick="mobileNavigate('student')">Student Portal</button>
-    <button onclick="mobileNavigate('sponsor')">Support a Student</button>
-    <button onclick="mobileNavigate('beneficiaries')">Our Beneficiaries</button>
+    <div class="mobile-menu-dropdown" id="mobileMenuDropdown">
+
+      <button onclick="mobileNavigate('home')">
+        Home
+      </button>
+
+      <button onclick="mobileNavigate('student')">
+        Student Portal
+      </button>
+
+      <button onclick="mobileNavigate('sponsor')">
+        Support a Student
+      </button>
+
+      <button onclick="mobileNavigate('beneficiaries')">
+        Our Beneficiaries
+      </button>
+
+    </div>
+
   </div>
-</div>
 
-	
 </header>
 
 <!-- HOME -->
@@ -4522,29 +4575,79 @@ function toggleStudentDetails(index) {
 
 
 
-function toggleMobileMenu() {
-  document.getElementById("mobileMenuDropdown")
-    .classList.toggle("show");
+	function toggleMobileMenu(event) {
+
+  event.stopPropagation();
+
+  const dropdown = document.getElementById("mobileMenuDropdown");
+  const menuButton = document.querySelector(".menu-dots");
+
+  if (!dropdown) return;
+
+  const isOpen = dropdown.classList.toggle("show");
+
+  menuButton.setAttribute("aria-expanded", isOpen);
+
 }
+
+
+/* NAVIGATE AND CLOSE MENU */
 
 function mobileNavigate(section) {
-  showSection(section);
 
-  document.getElementById("mobileMenuDropdown")
-    .classList.remove("show");
+  const dropdown = document.getElementById("mobileMenuDropdown");
+
+  if (typeof showSection === "function") {
+    showSection(section);
+  }
+
+  dropdown.classList.remove("show");
+
+  document.querySelector(".menu-dots")
+    .setAttribute("aria-expanded", "false");
+
 }
 
-/* Close menu when clicking outside */
+
+/* CLOSE WHEN CLICKING OUTSIDE */
+
 document.addEventListener("click", function(event) {
+
   const menu = document.querySelector(".mobile-menu");
   const dropdown = document.getElementById("mobileMenuDropdown");
 
-  if (menu && !menu.contains(event.target)) {
+  if (!menu || !dropdown) return;
+
+  if (!menu.contains(event.target)) {
+
     dropdown.classList.remove("show");
+
+    document.querySelector(".menu-dots")
+      .setAttribute("aria-expanded", "false");
+
   }
+
 });
 
-	
+
+/* CLOSE WITH ESCAPE KEY */
+
+document.addEventListener("keydown", function(event) {
+
+  if (event.key === "Escape") {
+
+    const dropdown = document.getElementById("mobileMenuDropdown");
+
+    if (dropdown) {
+      dropdown.classList.remove("show");
+
+      document.querySelector(".menu-dots")
+        .setAttribute("aria-expanded", "false");
+    }
+
+  }
+
+});
 
 (async function startFoundation() {
     await loadSponsorshipLeaderboard();
