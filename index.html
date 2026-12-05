@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-
+```html
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -15,21 +15,22 @@
 
 <meta name="author" content="Smart Elimu Foundation - Smart Elimu Connect Ltd">
 <meta name="robots" content="index, follow">
-<meta name="google-site-verification" content="U5XTc52kcwPqUunl-p9uagUoK3-O9wwGZhr7G1fL2bo" />
+
 <!-- Replace with your actual website URL -->
-<link rel="canonical" href="https://elimuconnect.github.io/smartelimuconnectfoundation/">
+<link rel="canonical" href="https://YOUR-DOMAIN-HERE/">
 
 <!-- Open Graph: Facebook, WhatsApp and social sharing -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Smart Elimu Foundation">
 <meta property="og:title" content="Smart Elimu Foundation | Sponsor a Student in Kenya">
 <meta property="og:description" content="Help disadvantaged students access education. Donate school fees, sponsor learning devices, provide books and support students in Kenya and Africa.">
-<meta property="og:url" content="https://elimuconnect.github.io/smartelimuconnectfoundation/">
+<meta property="og:url" content="https://YOUR-DOMAIN-HERE/">
 
 <!-- Twitter / X sharing -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Smart Elimu Foundation | Support Students in Kenya">
 <meta name="twitter:description" content="Donate, sponsor a student or partner with Smart Elimu Foundation to transform education in Kenya and Africa.">
+```
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1232,6 +1233,68 @@ footer small {
     outline: 3px solid #25D366;
     outline-offset: 3px;
 }
+	
+	
+	
+	
+	/* =====================================================
+   SCHOOL SUPPORT CATALOGUE LAYOUT
+===================================================== */
+
+.catalogue-main-heading {
+    margin: 25px 0 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #d5a928;
+    color: #173b30;
+}
+
+.catalogue-school-level {
+    margin: 22px 0;
+    padding: 18px;
+    border: 1px solid #dce6df;
+    border-radius: 12px;
+    background: #f8fbf9;
+}
+
+.catalogue-level-heading {
+    margin: 0 0 20px;
+    padding: 13px 15px;
+    background: #173b30;
+    color: #ffffff;
+    border-radius: 8px;
+}
+
+.catalogue-category {
+    margin: 20px 0;
+}
+
+.catalogue-category-heading {
+    margin: 0 0 12px;
+    padding-left: 11px;
+    border-left: 4px solid #d5a928;
+    color: #244b3d;
+}
+
+.catalogue-general-support {
+    margin-top: 30px;
+    padding-top: 15px;
+    border-top: 2px solid #dce6df;
+}
+
+@media (max-width: 600px) {
+    .catalogue-school-level {
+        padding: 10px;
+    }
+
+    .catalogue-level-heading {
+        font-size: 17px;
+    }
+
+    .catalogue-category-heading {
+        font-size: 15px;
+    }
+}
+	
 	
 	
 </style>
@@ -2953,7 +3016,7 @@ async function loadSupportCatalogue() {
     try {
         const { data, error } = await foundationClient
             .from("foundation_catalogue")
-            .select("id,item_code,item_name,description,unit_price,unit_label,allow_quantity,selection_group,display_order")
+          .select("id,item_code,item_name,description,unit_price,unit_label,allow_quantity,selection_group,display_order,school_level,support_category")
             .eq("active", true)
             .order("display_order", { ascending: true });
 
@@ -3023,104 +3086,250 @@ function getQuantityLabel(item) {
     return String(item.unit_label || "units");
 }
 
+
+
+/* =====================================================
+   12. RENDER CATALOGUE ITEM CARD
+===================================================== */
+
+function renderCatalogueCard(item) {
+    const selected = selectedCatalogue.has(item.id);
+
+    const quantity = selected
+        ? selectedCatalogue.get(item.id)
+        : 1;
+
+    const isAppPlan = item.selection_group === "APP_ACCESS";
+    const hasQuantity = supportsQuantity(item);
+    const quantityLabel = getQuantityLabel(item);
+
+    const unitPrice = Number(item.unit_price) || 0;
+    const subtotal = unitPrice * quantity;
+
+    return `
+        <div class="catalogue-item ${selected ? "selected" : ""}"
+             id="catalogue-card-${escapeHTML(item.id)}">
+
+            <div class="catalogue-item-top">
+
+                <input
+                    type="checkbox"
+                    id="catalogue-check-${escapeHTML(item.id)}"
+                    ${selected ? "checked" : ""}
+                    onchange="toggleCatalogueItem('${escapeHTML(item.id)}', this.checked)"
+                >
+
+                <div>
+                    <div class="catalogue-item-name">
+                        ${escapeHTML(item.item_name)}
+                    </div>
+
+                    <div class="catalogue-price">
+                        ${money(unitPrice)}
+                        <span class="muted">
+                            / ${escapeHTML(
+                                isBookItem(item)
+                                    ? "book"
+                                    : item.unit_label || "unit"
+                            )}
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="catalogue-description">
+                ${escapeHTML(item.description || "")}
+            </p>
+
+            ${isAppPlan ? `
+                <p class="muted">
+                    App access plans are mutually exclusive.
+                    Select only one subscription.
+                </p>
+            ` : ""}
+
+            ${hasQuantity ? `
+                <div class="quantity-area">
+
+                    <label for="quantity-${escapeHTML(item.id)}">
+                        Number of ${escapeHTML(quantityLabel)} required
+                    </label>
+
+                    <input
+                        type="number"
+                        id="quantity-${escapeHTML(item.id)}"
+                        min="1"
+                        max="100"
+                        step="1"
+                        value="${quantity}"
+                        ${selected ? "" : "disabled"}
+                        onchange="changeCatalogueQuantity('${escapeHTML(item.id)}', this.value)"
+                    >
+
+                    <div class="item-subtotal"
+                         id="subtotal-${escapeHTML(item.id)}">
+                        Subtotal: ${money(subtotal)}
+                    </div>
+
+                </div>
+            ` : `
+                <div class="item-subtotal">
+                    Total: ${money(unitPrice)}
+                </div>
+            `}
+
+        </div>
+    `;
+}
+
+
+/* =====================================================
+   13. RENDER OFFICIAL SUPPORT CATALOGUE
+===================================================== */
+
 function renderSupportCatalogue() {
+
     const container = document.getElementById("catalogueItems");
 
-    container.innerHTML = `
-        <div class="catalogue-grid">
-            ${supportCatalogue.map(item => {
-                const selected = selectedCatalogue.has(item.id);
+    // The four school levels, in the intended display order.
+    const schoolLevelOrder = [
+        "PUB_PP",
+        "PUB_PRI",
+        "PUB_JSS",
+        "PUB_SSS"
+    ];
 
-                const quantity = selected
-                    ? selectedCatalogue.get(item.id)
-                    : 1;
+    const schoolLevelLabels = {
+        PUB_PP: "Public Pre-Primary (PP1 and PP2)",
+        PUB_PRI: "Public Primary (Grades 1–6)",
+        PUB_JSS: "Public Junior Secondary (Grades 7–9)",
+        PUB_SSS: "Public Senior Secondary (Grades 10–12)"
+    };
 
-                const isAppPlan = item.selection_group === "APP_ACCESS";
-                const hasQuantity = supportsQuantity(item);
-                const quantityLabel = getQuantityLabel(item);
+    // Determine the school level from the item code.
+    function getSchoolLevelCode(item) {
+        const code = String(item.item_code || "");
 
-                const unitPrice = Number(item.unit_price) || 0;
-                const subtotal = unitPrice * quantity;
+        return schoolLevelOrder.find(prefix =>
+            code.startsWith(prefix + "_")
+        ) || null;
+    }
 
-                return `
-                    <div class="catalogue-item ${selected ? "selected" : ""}"
-                         id="catalogue-card-${item.id}">
+    // Group school-specific items by their database category.
+    function renderSchoolLevel(levelCode) {
 
-                        <div class="catalogue-item-top">
-                            <input
-                                type="checkbox"
-                                id="catalogue-check-${item.id}"
-                                ${selected ? "checked" : ""}
-                                onchange="toggleCatalogueItem('${item.id}', this.checked)"
-                            >
+        const levelItems = supportCatalogue.filter(item =>
+            getSchoolLevelCode(item) === levelCode
+        );
 
-                            <div>
-                                <div class="catalogue-item-name">
-                                    ${escapeHTML(item.item_name)}
-                                </div>
+        if (!levelItems.length) return "";
 
-                                <div class="catalogue-price">
-                                    ${money(unitPrice)}
-                                    <span class="muted">
-                                        / ${escapeHTML(
-                                            isBookItem(item)
-                                                ? "book"
-                                                : item.unit_label || "unit"
-                                        )}
-                                    </span>
-                                </div>
+        // Preserve the category order from display_order.
+        const categories = [];
+
+        levelItems.forEach(item => {
+            const category = item.support_category || "Other Support";
+
+            if (!categories.includes(category)) {
+                categories.push(category);
+            }
+        });
+
+        return `
+            <section class="catalogue-school-level">
+
+                <h3 class="catalogue-level-heading">
+                    ${escapeHTML(schoolLevelLabels[levelCode])}
+                </h3>
+
+                ${categories.map(category => {
+
+                    const categoryItems = levelItems.filter(item =>
+                        (item.support_category || "Other Support") === category
+                    );
+
+                    return `
+                        <div class="catalogue-category">
+
+                            <h4 class="catalogue-category-heading">
+                                ${escapeHTML(category)}
+                            </h4>
+
+                            <div class="catalogue-grid">
+                                ${categoryItems.map(item =>
+                                    renderCatalogueCard(item)
+                                ).join("")}
                             </div>
+
                         </div>
+                    `;
 
-                        <p class="catalogue-description">
-                            ${escapeHTML(item.description)}
-                        </p>
+                }).join("")}
 
-                        ${isAppPlan ? `
-                            <p class="muted">
-                                App access plans are mutually exclusive.
-                                Select only one subscription.
-                            </p>
-                        ` : ""}
+            </section>
+        `;
+    }
 
-                        ${hasQuantity ? `
-                            <div class="quantity-area">
+    // Keep existing general catalogue items separate.
+    // These include books, stationery, devices, internet,
+    // app subscriptions, tutoring and other general items.
+    const generalItems = supportCatalogue.filter(item =>
+        !getSchoolLevelCode(item)
+    );
 
-                                <label for="quantity-${item.id}">
-                                    Number of ${escapeHTML(quantityLabel)} required
-                                </label>
+    container.innerHTML = `
 
-                                <input
-                                    type="number"
-                                    id="quantity-${item.id}"
-                                    min="1"
-                                    max="100"
-                                    step="1"
-                                    value="${quantity}"
-                                    ${selected ? "" : "disabled"}
-                                    onchange="changeCatalogueQuantity('${item.id}', this.value)"
-                                >
+        <div class="catalogue-school-support">
 
-                                <div class="item-subtotal"
-                                     id="subtotal-${item.id}">
-                                    Subtotal: ${money(subtotal)}
-                                </div>
+            <h3 class="catalogue-main-heading">
+                Public School Educational Support
+            </h3>
 
-                            </div>
-                        ` : `
-                            <div class="item-subtotal">
-                                Total: ${money(unitPrice)}
-                            </div>
-                        `}
+            <p class="muted">
+                Choose your school level and select the educational
+                support items you require. Each item has a fixed
+                Foundation catalogue price.
+            </p>
 
-                    </div>
-                `;
-            }).join("")}
+            ${schoolLevelOrder.map(levelCode =>
+                renderSchoolLevel(levelCode)
+            ).join("")}
+
         </div>
+
+        ${generalItems.length ? `
+
+            <section class="catalogue-general-support">
+
+               <h3 class="catalogue-main-heading">
+    Homeschooling Support – Smart Elimu Connect
+</h3>
+
+<p class="muted">
+    Learning resources, digital tools and educational services
+    for students undertaking homeschooling or home-based learning
+    through Smart Elimu Connect. Select the support items
+    that will help you create an effective learning environment at home.
+</p>
+
+                <div class="catalogue-grid">
+                    ${generalItems.map(item =>
+                        renderCatalogueCard(item)
+                    ).join("")}
+                </div>
+
+            </section>
+
+        ` : ""}
+
     `;
 
     updateCatalogueTotal();
 }
+
+
+
 
 /* =====================================================
    13. SELECT OR DESELECT CATALOGUE ITEM
