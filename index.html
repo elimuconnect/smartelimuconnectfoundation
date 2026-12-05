@@ -1139,6 +1139,43 @@ footer small {
   }
 }
 	
+	
+	
+	
+	
+	
+	
+	/* STUDENT LOGIN / REGISTRATION SWITCH BUTTONS */
+
+.auth-switch-btn {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: static !important;
+
+    width: 100% !important;
+    min-height: 48px !important;
+    margin-top: 18px !important;
+    padding: 13px 16px !important;
+
+    background: #ffffff !important;
+    color: #123456 !important;
+    border: 2px solid #123456 !important;
+    border-radius: 8px !important;
+
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    z-index: 10 !important;
+}
+
+.auth-switch-btn:hover {
+    background: #123456 !important;
+    color: #ffffff !important;
+}
+	
+	
 </style>
 
 </head>
@@ -1622,7 +1659,20 @@ footer small {
 
       <button class="primary-btn" id="registerButton" onclick="registerStudent()">Register</button>
       <div id="registerMessage"></div>
-    </div>
+    
+	<button type="button" id="switchToLogin"
+        class="auth-switch-btn"
+        onclick="updateStudentAuthView('login')">
+    Already have an account? Login
+</button>
+	
+	
+	
+	</div>
+
+
+
+
 
     <div class="card" id="studentLoginCard">
       <h3>Student Login</h3>
@@ -1641,7 +1691,20 @@ footer small {
       <p class="muted">
         If you have forgotten your password, contact the Foundation administrator.
       </p>
-    </div>
+  
+  
+  <button type="button" id="switchToRegister"
+        class="auth-switch-btn"
+        onclick="updateStudentAuthView('register')">
+    New User? Create Student Account
+</button>
+  
+  
+
+   </div>
+
+
+
 
   </div>
 
@@ -2538,21 +2601,33 @@ async function logoutStudent() {
 /* =====================================================
    STUDENT REGISTRATION / LOGIN VISIBILITY
 ===================================================== */
+/* =====================================================
+   STUDENT REGISTRATION / LOGIN VISIBILITY
+===================================================== */
 
 function updateStudentAuthView(mode) {
 
     const registerCard = document.getElementById("studentRegisterCard");
     const loginCard = document.getElementById("studentLoginCard");
 
-    if (!registerCard || !loginCard) return;
+    if (!registerCard || !loginCard) {
+        console.error("Student registration or login card not found.");
+        return;
+    }
 
-    registerCard.style.display = mode === "register" ? "block" : "none";
-    loginCard.style.display = mode === "login" ? "block" : "none";
+    // Hide both cards first
+    registerCard.classList.add("hidden");
+    loginCard.classList.add("hidden");
+
+    // Display only the selected card
+    if (mode === "register") {
+        registerCard.classList.remove("hidden");
+    } else {
+        loginCard.classList.remove("hidden");
+    }
 
     localStorage.setItem("foundationStudentAuthMode", mode);
 }
-
-
 
 /* =====================================================
    9. LOAD STUDENT DASHBOARD
