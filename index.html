@@ -3089,6 +3089,7 @@ function updateStudentAuthView(mode) {
    9. LOAD STUDENT DASHBOARD
 ===================================================== */
 
+
 async function loadStudentDashboard() {
     try {
         const { data: userData, error: userError } =
@@ -3102,26 +3103,15 @@ async function loadStudentDashboard() {
             return;
         }
 
-        // Keep the student's county and hardship statement in the student profile table.
+        // Read profile information without overwriting the database.
         const profile = userData.user.user_metadata || {};
+
         currentStudentProfile = {
             county: String(profile.county || "").trim(),
             need_description: String(profile.need_description || "").trim()
         };
-        const county = String(profile.county || "").trim();
-        const needDescription = String(profile.need_description || "").trim();
 
-        if (county && needDescription) {
-            const { error: profileError } = await foundationClient.rpc(
-                "foundation_student_update_profile",
-                {
-                    p_county: county,
-                    p_need_description: needDescription
-                }
-            );
-            if (profileError) throw profileError;
-        }
-
+        // Check the student's account status.
         const { data: status, error: statusError } =
             await foundationClient.rpc("foundation_check_student_status");
 
@@ -3156,6 +3146,7 @@ async function loadStudentDashboard() {
             document.getElementById("submitNeedCard").classList.remove("hidden");
         }
 
+        // Load dashboard information.
         const { data, error } =
             await foundationClient.rpc("foundation_student_dashboard");
 
@@ -3174,7 +3165,11 @@ async function loadStudentDashboard() {
 
     } catch (error) {
         console.error("Dashboard loading error:", error);
-        message("studentStatus", error.message || "Unable to load dashboard.", "error");
+        message(
+            "studentStatus",
+            error.message || "Unable to load dashboard.",
+            "error"
+        );
     }
 }
 
